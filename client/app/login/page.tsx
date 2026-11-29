@@ -1,48 +1,32 @@
 "use client";
 
-import React, { Suspense, useState } from "react";
+import React, { Suspense, useRef, useState } from "react";
 import Link from "next/link";
+import Script from "next/script";
 import { useSearchParams } from "next/navigation";
 import { AlertCircle, ArrowLeft, Check, Copy, Loader2, ShieldCheck, Terminal } from "lucide-react";
 import Orb from "@/components/ui/orb";
 import { CardSpotlight } from "@/components/ui/card-spotlight";
 import { Logo } from "@/components/ui/Logo";
 
-const FIREBASE_CONFIG = {
-  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY ?? "",
-  authDomain: "filum-708c0.firebaseapp.com",
-  projectId: "filum-708c0",
-  storageBucket: "filum-708c0.firebasestorage.app",
-  messagingSenderId: "496089235861",
-  appId: "1:496089235861:web:f709d081fc867d9f3ab69c",
-};
-
+const GOOGLE_CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ?? "";
 const LOCAL_CALLBACK_URL = "http://127.0.0.1:8085/callback";
 
 type AuthState = "idle" | "loading" | "success" | "error";
 
-function GoogleIcon() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-      <path
-        fill="#4285F4"
-        d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47a5.54 5.54 0 0 1-2.4 3.63v3.02h3.88c2.27-2.09 3.54-5.17 3.54-8.89Z"
-      />
-      <path
-        fill="#34A853"
-        d="M12 24c3.24 0 5.95-1.07 7.94-2.9l-3.88-3.02c-1.07.72-2.45 1.15-4.06 1.15-3.12 0-5.77-2.11-6.72-4.95H1.27v3.12A12 12 0 0 0 12 24Z"
-      />
-      <path
-        fill="#FBBC05"
-        d="M5.28 14.28A7.2 7.2 0 0 1 4.9 12c0-.79.14-1.56.38-2.28V6.6H1.27A12 12 0 0 0 0 12c0 1.93.46 3.76 1.27 5.4l4.01-3.12Z"
-      />
-      <path
-        fill="#EA4335"
-        d="M12 4.77c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.27 6.6l4.01 3.12c.95-2.84 3.6-4.95 6.72-4.95Z"
-      />
-    </svg>
-  );
-}
+type GoogleIdentity = {
+  accounts: {
+    id: {
+      initialize: (options: {
+        client_id: string;
+        callback: (result: { credential: string }) => void;
+        ux_mode: "popup";
+        auto_select: boolean;
+      }) => void;
+      renderButton: (element: HTMLElement, options: Record<string, string | number>) => void;
+    };
+  };
+};
 
 function LoginContent() {
   const searchParams = useSearchParams();
@@ -55,6 +39,7 @@ function LoginContent() {
   const [status, setStatus] = useState<AuthState>("idle");
   const [statusMessage, setStatusMessage] = useState<string>("");
   const [copiedCmd, setCopiedCmd] = useState(false);
+  const googleButton = useRef<HTMLDivElement>(null);
 
   if (!isCliFlow) {
     return (
@@ -128,65 +113,24 @@ function LoginContent() {
     );
   }
 
-  const handleGoogleSignIn = async () => {
+  const handleGoogleCredential = async (googleResult: { credential: string }) => {
     setStatus("loading");
-    setStatusMessage("Opening Google sign-in...");
+    setStatusMessage("Verifying Google sign-in...");
 
     try {
       if (!loginState || !/^[A-Za-z0-9_-]{32,128}$/.test(loginState)) {
         throw new Error("This login link is invalid. Run 'valkyria login' again.");
       }
-      if (!FIREBASE_CONFIG.apiKey) {
-        throw new Error("Sign-in is not configured. Please contact the site owner.");
+      const exchange = await fetch("/api/auth/exchange", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ credential: googleResult.credential }),
+        cache: "no-store",
+      });
+      const user = await exchange.json();
+      if (!exchange.ok) {
+        throw new Error(user.error || "Authentication failed.");
       }
-      const dynamicImport = new Function("u", "return import(u)") as (
-        url: string
-      ) => Promise<Record<string, unknown>>;
-
-      const [firebaseAppMod, firebaseAuthMod] = await Promise.all([
-        dynamicImport(
-          "https://www.gstatic.com/firebasejs/11.8.1/firebase-app.js"
-        ),
-        dynamicImport(
-          "https://www.gstatic.com/firebasejs/11.8.1/firebase-auth.js"
-        ),
-      ]);
-
-      const initializeApp = firebaseAppMod.initializeApp as (
-        cfg: typeof FIREBASE_CONFIG
-      ) => unknown;
-      const getApps = firebaseAppMod.getApps as () => unknown[];
-      const getAuth = firebaseAuthMod.getAuth as (app: unknown) => unknown;
-      const signInWithPopup = firebaseAuthMod.signInWithPopup as (
-        auth: unknown,
-        provider: unknown
-      ) => Promise<{
-        user: {
-          uid: string;
-          email: string | null;
-          displayName: string | null;
-          photoURL: string | null;
-          refreshToken: string;
-          getIdToken: () => Promise<string>;
-        };
-      }>;
-      const GoogleAuthProvider = firebaseAuthMod.GoogleAuthProvider as {
-        new (): {
-          setCustomParameters: (params: Record<string, string>) => void;
-        };
-      };
-
-      const apps = getApps();
-      const app = apps.length > 0 ? apps[0] : initializeApp(FIREBASE_CONFIG);
-      const auth = getAuth(app);
-      const provider = new GoogleAuthProvider();
-      if (selectAccount) {
-        provider.setCustomParameters({ prompt: "select_account" });
-      }
-
-      const result = await signInWithPopup(auth, provider);
-      const user = result.user;
-      const idToken = await user.getIdToken();
 
       setStatusMessage("Sending credentials to CLI...");
 
@@ -195,7 +139,7 @@ function LoginContent() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           state: loginState,
-          idToken,
+          idToken: user.idToken,
           refreshToken: user.refreshToken,
           uid: user.uid,
           email: user.email,
@@ -216,18 +160,8 @@ function LoginContent() {
         window.close();
       }, 2000);
     } catch (err: unknown) {
-      const errorObj = err as { code?: string; message?: string };
-      const code = errorObj?.code || "";
-      let message = errorObj?.message || "Authentication failed.";
-
-      if (code === "auth/popup-closed-by-user") {
-        message = "Sign-in cancelled.";
-      } else if (code === "auth/popup-blocked") {
-        message = "Popup blocked. Allow popups and try again.";
-      } else if (code === "auth/unauthorized-domain") {
-        message =
-          "Authorize valkyria-cli.vercel.app in Firebase Authentication settings.";
-      } else if (
+      let message = err instanceof Error ? err.message : "Authentication failed.";
+      if (
         message.includes("Failed to fetch") ||
         message.includes("NetworkError")
       ) {
@@ -239,8 +173,46 @@ function LoginContent() {
     }
   };
 
+  const initializeGoogle = () => {
+    if (!isCliFlow || !googleButton.current) return;
+    if (!GOOGLE_CLIENT_ID) {
+      setStatus("error");
+      setStatusMessage("Google sign-in is not configured. Contact the site owner.");
+      return;
+    }
+    const google = (window as Window & { google?: GoogleIdentity }).google;
+    if (!google) {
+      setStatus("error");
+      setStatusMessage("Google sign-in could not load. Refresh and try again.");
+      return;
+    }
+    google.accounts.id.initialize({
+      client_id: GOOGLE_CLIENT_ID,
+      callback: handleGoogleCredential,
+      ux_mode: "popup",
+      auto_select: false,
+    });
+    googleButton.current.replaceChildren();
+    google.accounts.id.renderButton(googleButton.current, {
+      theme: "outline",
+      size: "large",
+      width: 300,
+      text: selectAccount ? "signin_with" : "continue_with",
+      shape: "rectangular",
+    });
+  };
+
   return (
     <main className="relative min-h-[100dvh] w-full overflow-hidden bg-[#101113] text-[#F2F4F1] flex items-center justify-center px-4 py-8">
+      <Script
+        src="https://accounts.google.com/gsi/client"
+        strategy="afterInteractive"
+        onReady={initializeGoogle}
+        onError={() => {
+          setStatus("error");
+          setStatusMessage("Google sign-in could not load. Refresh and try again.");
+        }}
+      />
       {/* Full-screen WebGL2 Orb backdrop */}
       <div className="fixed inset-0 z-0 pointer-events-none">
         <Orb
@@ -308,31 +280,11 @@ function LoginContent() {
           )}
 
           <div className="mt-5 flex flex-col gap-2.5">
-            <button
-              type="button"
-              disabled={status === "loading" || status === "success"}
-              onClick={handleGoogleSignIn}
-              className="w-full inline-flex items-center justify-center gap-2.5 rounded-lg bg-[#F2F4F1] px-4 py-2.5 text-sm font-semibold text-[#101113] transition hover:bg-white disabled:opacity-60 disabled:cursor-not-allowed"
-            >
-              {status === "loading" ? (
-                <>
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                  Authorizing...
-                </>
-              ) : status === "success" ? (
-                <>
-                  <ShieldCheck className="h-4 w-4 text-emerald-700" />
-                  Authorized
-                </>
-              ) : (
-                <>
-                  <GoogleIcon />
-                  {selectAccount
-                    ? "Choose Google account"
-                    : "Continue with Google"}
-                </>
-              )}
-            </button>
+            <div
+              ref={googleButton}
+              className={`flex min-h-10 justify-center ${status === "loading" || status === "success" ? "pointer-events-none opacity-60" : ""}`}
+              aria-label={selectAccount ? "Choose Google account" : "Continue with Google"}
+            />
 
             <Link
               href="/"

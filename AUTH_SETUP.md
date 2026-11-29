@@ -1,9 +1,22 @@
 # Hosted CLI authentication
 
-Set `FIREBASE_API_KEY` in the Vercel project's environment variables, then redeploy the site. Use the Firebase **Web API key** for the `filum-708c0` project. The same value is used by the hosted login page and the server routes for session refresh and account deletion. The Python package does not contain or require this key.
+Valkyria uses the Firebase project `valkyria-56197`. The Python package contains only its public project ID. It does not contain the Firebase Web API key.
 
-The Web API key is public by design: Firebase sign-in in a browser necessarily exposes it. Restrict it to Firebase-related APIs in Google Cloud. Do not use this key for other Google APIs, and never put a Firebase Admin service account, provider API key, or other private credential in `NEXT_PUBLIC_*`, `next.config.mjs`, or the package.
+## Configure the hosted site
 
-The CLI opens `https://valkyria-cli.vercel.app/login` with a one-time state value. The web page sends the signed-in user's tokens only to the matching loopback callback, and the CLI accepts callbacks only from the hosted page's origin with the matching state. Session refresh and account deletion go through the hosted `/api/auth` routes over HTTPS. For local development, set `VALKYRIA_AUTH_URL` to your local site's `/login` URL in the CLI environment.
+In the Vercel project for `https://valkyria-cli.vercel.app`, set:
 
-Before distributing a new package, deploy the web changes and confirm the Vercel environment variable is present. Existing package versions call Firebase directly and do not use the new hosted routes.
+- `FIREBASE_API_KEY`: the Firebase Web API key from project `valkyria-56197`. This is read only by server routes. Do not prefix it with `NEXT_PUBLIC_`.
+- `NEXT_PUBLIC_GOOGLE_CLIENT_ID`: the existing **Web application** OAuth client ID configured for Google sign-in in this Firebase project. Add `https://valkyria-cli.vercel.app` to that OAuth client's authorized JavaScript origins. This client ID is a public identifier, not a secret.
+
+Google sign-in is already enabled in Firebase. Add `valkyria-cli.vercel.app` under **Authentication → Settings → Authorized domains**; the new project currently lists only `localhost` and its Firebase Hosting domains. Set the Firestore security rules for the new project before enabling vault sync. This project uses the `(default)` Firestore database.
+
+Redeploy after changing Vercel environment variables. Old deployments retain their previous build settings.
+
+## How sign-in works
+
+The CLI opens the hosted `/login` page with a one-time state value, while printing only the clean login URL. The page uses Google Identity Services to obtain a Google ID token. The Vercel server verifies its signature and OAuth audience, then exchanges it with Firebase using the server-side Firebase key. The browser passes the resulting Firebase session tokens to the state-bound loopback callback. Refresh and account deletion also use Vercel server routes. The Firebase key is not sent to the browser or Python package; the Google OAuth client ID is visible in browser code by design.
+
+Users can inspect their own browser session tokens while signing in. Protect the CLI host and its `~/.valkyria/auth.json` file accordingly. The auth file is created with owner-only permissions.
+
+For local development, put both environment variables in ignored `client/.env.local`, run the site locally, and set `VALKYRIA_AUTH_URL=http://localhost:3000/login` for the CLI. Add `http://localhost:3000` to the Google OAuth client's authorized JavaScript origins. The local `.env.local` file is configured in this checkout.

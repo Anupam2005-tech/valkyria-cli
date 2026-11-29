@@ -18,13 +18,13 @@ from typing import Any
 
 import httpx
 
-from valkyria.auth.firebase_config import FIREBASE_CONFIG
+from valkyria.auth.firebase_config import FIREBASE_CONFIG, FIRESTORE_DATABASE_ID
 
 # Firestore REST API base
 _FIRESTORE_BASE = (
     f"https://firestore.googleapis.com/v1/"
     f"projects/{FIREBASE_CONFIG['projectId']}/"
-    f"databases/filum/documents"
+    f"databases/{FIRESTORE_DATABASE_ID}/documents"
 )
 
 

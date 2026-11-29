@@ -7,16 +7,13 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-# ── Firebase project: valkyria CLI (filum-708c0) ───────────────────────────
+# Firebase project ID is public and required by direct Firestore requests.
 
 FIREBASE_CONFIG = {
-    "authDomain": "filum-708c0.firebaseapp.com",
-    "projectId": "filum-708c0",
-    "storageBucket": "filum-708c0.firebasestorage.app",
-    "messagingSenderId": "496089235861",
-    "appId": "1:496089235861:web:c519aadaaf3e02203ab69c",
-    "measurementId": "G-5XCHKRN258",
+    "projectId": "valkyria-56197",
 }
+
+FIRESTORE_DATABASE_ID = os.environ.get("VALKYRIA_FIRESTORE_DATABASE", "(default)")
 
 # Hosted web login page URL (override with a full URL for local testing).
 _default_auth_url = "https://valkyria-cli.vercel.app/login"
