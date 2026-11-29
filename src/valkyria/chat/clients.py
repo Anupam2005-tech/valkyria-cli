@@ -185,6 +185,28 @@ def _extract_tool_calls(chunk: AIMessageChunk) -> list[ToolCall]:
     return calls
 
 
+async def _close_model_clients(model: BaseChatModel) -> None:
+    """Close underlying async HTTP clients before the turn's event loop shuts down."""
+    async_client = getattr(model, "async_client", None)
+    if async_client is None:
+        return
+
+    candidates = [async_client, getattr(async_client, "_client", None)]
+    for candidate in candidates:
+        if candidate is None:
+            continue
+        for method_name in ("aclose", "close"):
+            closer = getattr(candidate, method_name, None)
+            if callable(closer):
+                try:
+                    result = closer()
+                    if hasattr(result, "__await__"):
+                        await result
+                except Exception:
+                    pass
+                return
+
+
 async def stream_chat_completion(
     *,
     provider_key: str,
@@ -240,3 +262,5 @@ async def stream_chat_completion(
             provider_key=provider_key,
             model_id=model_id,
         ) from exc
+    finally:
+        await _close_model_clients(model)
