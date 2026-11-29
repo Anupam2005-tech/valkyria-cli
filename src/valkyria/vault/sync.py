@@ -36,17 +36,14 @@ def _headers(id_token: str) -> dict[str, str]:
     }
 
 
-def push_vault(id_token: str, uid: str, vault_blob: bytes) -> bool:
+def push_vault_result(id_token: str, uid: str, vault_blob: bytes) -> tuple[bool, str]:
     """
-    Upload the encrypted vault blob to Firestore.
+    Upload the encrypted vault blob to Firestore and return (ok, detail).
 
     Args:
         id_token: Valid Firebase ID token.
         uid: User's Firebase UID.
         vault_blob: Raw encrypted vault bytes.
-
-    Returns:
-        True on success, False on failure.
     """
     doc_path = f"users/{uid}/vault/keys"
     url = f"{_FIRESTORE_BASE}/{doc_path}"
@@ -71,9 +68,45 @@ def push_vault(id_token: str, uid: str, vault_blob: bytes) -> bool:
             headers=_headers(id_token),
             timeout=15.0,
         )
-        return response.status_code in (200, 201)
+        if response.status_code in (200, 201):
+            return True, "ok"
+        if response.status_code == 401:
+            return (
+                False,
+                "Sync failed: authentication expired (401). "
+                "Run 'valkyria auth switch' or 'valkyria login'.",
+            )
+        if response.status_code == 403:
+            return (
+                False,
+                "Sync failed: Firestore permission denied (403). "
+                "Check Firestore rules for users/{uid}/vault/keys.",
+            )
+        if response.status_code == 404:
+            return (
+                False,
+                "Sync failed: Firestore database not found (404). "
+                "Enable Cloud Firestore in the Firebase project.",
+            )
+        return False, f"Sync failed: Firebase returned HTTP {response.status_code}."
     except httpx.HTTPError:
-        return False
+        return False, "Sync failed. Check your connection and try again."
+
+
+def push_vault(id_token: str, uid: str, vault_blob: bytes) -> bool:
+    """
+    Upload the encrypted vault blob to Firestore.
+
+    Args:
+        id_token: Valid Firebase ID token.
+        uid: User's Firebase UID.
+        vault_blob: Raw encrypted vault bytes.
+
+    Returns:
+        True on success, False on failure.
+    """
+    ok, _ = push_vault_result(id_token, uid, vault_blob)
+    return ok
 
 
 def pull_vault(id_token: str, uid: str) -> bytes | None:

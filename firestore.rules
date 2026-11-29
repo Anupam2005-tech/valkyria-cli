@@ -1,0 +1,87 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// Firebase Project: valkyria-56197
+//
+// This security rules file assumes the following data structures:
+//
+// Collection path: users/{uid}/vault
+// Document ID: keys (fixed single-document path per user: users/{uid}/vault/keys)
+// Parent document users/{uid} is not created or accessed by the CLI.
+// Fields:
+//   - vault_blob: bytes (required, non-empty, <= 524288 bytes / 512 KiB)
+//       Opaque AES-256-GCM encrypted key vault binary.
+//   - updated_at: timestamp (required)
+//       UTC timestamp when the encrypted vault blob was pushed.
+//
+// Access pattern (from src/valkyria/vault/sync.py):
+//   - get: pull_vault reads users/{uid}/vault/keys
+//   - create / update: push_vault issues Firestore REST PATCH to users/{uid}/vault/keys
+//   - delete: delete_remote_vault deletes users/{uid}/vault/keys
+//   - list: not used and explicitly denied
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Check if the request comes from an authenticated Firebase Auth user
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Check if the authenticated user owns the path-scoped resource
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Validate that all required fields exist in the incoming document
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    // Validate that the incoming document contains only the allowed fields
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    // ===============================================================
+    // Domain Validators (Used in BOTH create and update)
+    // ===============================================================
+
+    // Validate the encrypted vault document schema, types, and size bounds
+    function isValidVaultKeys(data) {
+      return hasOnlyAllowedFields(['vault_blob', 'updated_at']) &&
+             hasRequiredFields(['vault_blob', 'updated_at']) &&
+             data.vault_blob is bytes &&
+             data.vault_blob.size() > 0 &&
+             data.vault_blob.size() <= 524288 &&
+             data.updated_at is timestamp;
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // Explicit default deny for all unmatched paths (including users/{uid} and any other subcollections)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // User-scoped encrypted key vault document: users/{uid}/vault/keys
+    match /users/{uid}/vault/keys {
+      allow get: if isOwner(uid);
+      allow list: if false;
+      allow create: if isOwner(uid) && isValidVaultKeys(request.resource.data);
+      allow update: if isOwner(uid) && isValidVaultKeys(request.resource.data);
+      allow delete: if isOwner(uid);
+    }
+  }
+}

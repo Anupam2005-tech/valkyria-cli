@@ -229,7 +229,7 @@ def _do_sync(password: str) -> None:
     """Push local vault to Firebase."""
     from valkyria.auth.tokens import get_valid_user
     from valkyria.vault.store import get_vault_blob
-    from valkyria.vault.sync import push_vault
+    from valkyria.vault.sync import push_vault_result
 
     user = get_valid_user()
     if user is None:
@@ -242,10 +242,11 @@ def _do_sync(password: str) -> None:
         return
 
     print_info("Pushing encrypted vault to Firebase...")
-    if push_vault(user.id_token, user.uid, blob):
+    ok, detail = push_vault_result(user.id_token, user.uid, blob)
+    if ok:
         print_success("Vault synced to Firebase.")
     else:
-        print_error("Sync failed. Check your connection and try again.")
+        print_error(detail)
 
 
 def _pull_from_remote() -> None:

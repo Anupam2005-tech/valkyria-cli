@@ -120,3 +120,30 @@ class TestVaultStore:
                 add_key("password123", "groq", "gsk_key")
                 assert remove_key("password123", "nvidia") is False
 
+
+class TestVaultSync:
+    """Tests for Firestore vault sync error reporting."""
+
+    def test_push_vault_result_reports_permission_denied(self) -> None:
+        from unittest.mock import MagicMock
+
+        from valkyria.vault.sync import push_vault_result
+
+        resp = MagicMock(status_code=403)
+        with patch("valkyria.vault.sync.httpx.patch", return_value=resp):
+            ok, detail = push_vault_result("tok", "uid_1", b"encrypted")
+        assert ok is False
+        assert "403" in detail
+        assert "Firestore" in detail
+
+    def test_push_vault_result_succeeds_on_200(self) -> None:
+        from unittest.mock import MagicMock
+
+        from valkyria.vault.sync import push_vault_result
+
+        resp = MagicMock(status_code=200)
+        with patch("valkyria.vault.sync.httpx.patch", return_value=resp):
+            ok, detail = push_vault_result("tok", "uid_1", b"encrypted")
+        assert ok is True
+        assert detail == "ok"
+

@@ -2,6 +2,8 @@
 Auth CLI commands — login, switch, delete, logout, and status.
 """
 
+import sys
+
 import click
 
 from valkyria.auth.account import (
@@ -11,6 +13,8 @@ from valkyria.auth.account import (
     show_account_status,
     switch_account,
 )
+from valkyria.core.config import ValkyriaConfig
+from valkyria.core.console import console, print_info
 
 
 @click.group()
@@ -19,12 +23,33 @@ def auth() -> None:
     pass
 
 
+def _is_interactive_tty() -> bool:
+    """Return True when stdin is attached to an interactive terminal."""
+    return sys.stdin.isatty()
+
+
 @auth.command()
 def login() -> None:
     """Sign in with Google via browser handoff."""
     user = login_account(select_account=False)
     if user is None:
         raise SystemExit(1)
+
+    if ValkyriaConfig.load().is_first_run:
+        if _is_interactive_tty():
+            if click.confirm(
+                "  First-time setup is incomplete. Continue to onboarding setup now?",
+                default=True,
+            ):
+                from valkyria.cli.setup_wizard import run_setup_wizard
+
+                run_setup_wizard()
+                return
+            console.print()
+        print_info(
+            "Run [bold]valkyria setup[/bold] when you're ready to configure providers and models."
+        )
+        console.print()
 
 
 @auth.command()

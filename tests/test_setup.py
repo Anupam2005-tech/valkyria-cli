@@ -161,3 +161,35 @@ class TestSetupWizard:
             result = runner.invoke(cli, ["logout"])
             assert result.exit_code == 0
             assert "Not signed in" in result.output
+
+    def test_login_prompts_or_guides_onboarding_on_first_run(self, tmp_path: Path) -> None:
+        config_file = tmp_path / "config.json"
+        fake_user = MagicMock(email="alice@example.com")
+
+        with (
+            patch("valkyria.core.config.get_config_path", return_value=config_file),
+            patch("valkyria.cli.auth_commands.login_account", return_value=fake_user),
+            patch("valkyria.cli.auth_commands._is_interactive_tty", return_value=True),
+            patch("valkyria.cli.setup_wizard.run_setup_wizard", return_value=True) as mock_setup,
+        ):
+            runner = CliRunner()
+            result = runner.invoke(cli, ["login"], input="y\n")
+            assert result.exit_code == 0, result.output
+            mock_setup.assert_called_once()
+
+    def test_login_skips_onboarding_when_already_configured(self, tmp_path: Path) -> None:
+        config_file = tmp_path / "config.json"
+        with patch("valkyria.core.config.get_config_path", return_value=config_file):
+            ValkyriaConfig(first_run_complete=True).save()
+
+        fake_user = MagicMock(email="alice@example.com")
+        with (
+            patch("valkyria.core.config.get_config_path", return_value=config_file),
+            patch("valkyria.cli.auth_commands.login_account", return_value=fake_user),
+            patch("valkyria.cli.auth_commands._is_interactive_tty", return_value=True),
+            patch("valkyria.cli.setup_wizard.run_setup_wizard", return_value=True) as mock_setup,
+        ):
+            runner = CliRunner()
+            result = runner.invoke(cli, ["login"])
+            assert result.exit_code == 0, result.output
+            mock_setup.assert_not_called()

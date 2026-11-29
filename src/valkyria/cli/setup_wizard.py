@@ -46,7 +46,7 @@ from valkyria.vault.store import (
     save_vault_blob,
     vault_exists,
 )
-from valkyria.vault.sync import pull_vault, push_vault
+from valkyria.vault.sync import pull_vault, push_vault_result
 
 _CORE_ROLES = ["chat", "code", "planner", "vision", "summarization"]
 _EXPERTISE_CHOICES = ["beginner", "intermediate", "advanced", "skip"]
@@ -71,14 +71,9 @@ def _step_auth() -> AuthUser | None:
     console.print()
 
     if click.confirm("  Sign in with Google now?", default=False):
-        from valkyria.cli.auth_commands import login
+        from valkyria.auth.account import login_account
 
-        ctx = click.get_current_context(silent=True)
-        if ctx is not None:
-            ctx.invoke(login)
-        else:
-            login.callback()  # type: ignore[misc]
-        user = get_valid_user()
+        user = login_account(select_account=False)
     else:
         print_info("Skipping sign-in. Continuing in local-only mode.")
 
@@ -443,12 +438,12 @@ def _step_review_and_save(
 
     if config.sync_enabled and user is not None and password is not None:
         blob = get_vault_blob()
-        if blob and push_vault(user.id_token, user.uid, blob):
-            print_success("Encrypted vault synced to Firebase.")
-        else:
-            print_warning(
-                "Vault sync could not complete right now. Run 'valkyria keys sync' later."
-            )
+        if blob:
+            sync_ok, sync_detail = push_vault_result(user.id_token, user.uid, blob)
+            if sync_ok:
+                print_success("Encrypted vault synced to Firebase.")
+            else:
+                print_warning(f"{sync_detail} Run 'valkyria keys sync' later.")
 
     console.print()
     print_info("Ready. Try inspecting your catalog: [bold]valkyria model list[/bold]")
