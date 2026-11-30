@@ -33,7 +33,7 @@ const TERMS_SECTIONS = [
     id: "byok",
     num: "04",
     title: "Bring-your-own-keys (BYOK)",
-    body: "You supply your own API keys for Groq, Google Gemini, NVIDIA NIM, and Pinecone. You are solely responsible for provider billing, usage quotas, rate limits, and compliance with each provider's terms of service.",
+    body: "You supply your own API keys for OpenAI, Anthropic, Google Gemini, Groq, Mistral AI, DeepSeek, Cohere, Moonshot AI (Kimi), NVIDIA NIM, and Pinecone. You are solely responsible for provider billing, usage quotas, rate limits, and compliance with each provider's terms of service.",
   },
   {
     id: "acceptable-use",
@@ -57,7 +57,7 @@ const TERMS_SECTIONS = [
     id: "third-party",
     num: "08",
     title: "Third-party services",
-    body: "Valkyria integrates with Groq, Google Gemini, NVIDIA, Pinecone, DuckDuckGo, and Google Firebase. Your use of those external services is governed by their respective terms and privacy policies.",
+    body: "Valkyria integrates with OpenAI, Anthropic, Google Gemini, Groq, Mistral AI, DeepSeek, Cohere, Moonshot AI (Kimi), NVIDIA, Pinecone, DuckDuckGo, and Google Firebase. Your use of those external services is governed by their respective terms and privacy policies.",
   },
   {
     id: "liability",

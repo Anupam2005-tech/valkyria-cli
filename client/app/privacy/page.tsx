@@ -38,7 +38,7 @@ const PRIVACY_SECTIONS: PrivacySection[] = [
     bullets: [
       "Google Sign-In Account Data (via Firebase Authentication): When you run `valkyria login` in your terminal, you authenticate through Google OAuth (`openid`, `email`, and `profile` scopes). We receive your Google/Firebase unique user ID (UID), email address, display name, profile photo URL, and OAuth ID/refresh tokens.",
       "Optional Onboarding Profile: During CLI setup, you may optionally provide a preferred display name, profession, and expertise level. This is stored locally in your Valkyria configuration.",
-      "Encrypted Key Vault Ciphertext: When vault sync is enabled, your third-party API keys (Groq, Google Gemini, NVIDIA) are encrypted client-side on your machine before upload. Cloud Firestore stores only the encrypted ciphertext, salt, and nonce—never plaintext keys.",
+      "Encrypted Key Vault Ciphertext: When vault sync is enabled, your third-party API keys (OpenAI, Anthropic, Google Gemini, Groq, Mistral AI, DeepSeek, Cohere, Moonshot AI, NVIDIA) are encrypted client-side on your machine before upload. Cloud Firestore stores only the encrypted ciphertext, salt, and nonce—never plaintext keys.",
       "Session & Workspace Metadata: Your chat transcripts, checkpoints, and context history are stored locally as JSON files on your device (`~/.valkyria/data/sessions/` and `~/.valkyria/data/checkpoints/`).",
     ],
   },
@@ -74,7 +74,7 @@ const PRIVACY_SECTIONS: PrivacySection[] = [
     ],
     bullets: [
       "Local Machine Only: Workspace files, local JSON chat sessions, decrypted API keys, and your vault master password never leave your device in plaintext.",
-      "AI Model Providers (Your Own Keys): When you send a chat turn or invoke an agent tool, only the relevant conversation turns and explicitly attached/retrieved context are sent directly from your machine to the provider you chose (Groq, Google Gemini, or NVIDIA NIM) under your own API keys.",
+      "AI Model Providers (Your Own Keys): When you send a chat turn or invoke an agent tool, only the relevant conversation turns and explicitly attached/retrieved context are sent directly from your machine to the provider you chose (OpenAI, Anthropic, Google Gemini, Groq, Mistral AI, DeepSeek, Cohere, Moonshot AI, or NVIDIA NIM) under your own API keys.",
       "Pinecone Vector Store: When you run `/index`, workspace chunks are embedded and stored in your configured Pinecone index under a workspace namespace so `/search` and RAG can retrieve relevant code citations.",
       "Google Firebase (Auth & Firestore): Processes Google Sign-In authentication and stores only your UID, account metadata, and AES-256-GCM encrypted vault ciphertext.",
       "DuckDuckGo Search: When you run `/web` or the `web_search` tool, only your search query is sent to DuckDuckGo.",

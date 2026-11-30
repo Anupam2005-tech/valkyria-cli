@@ -34,11 +34,11 @@ Complete reference for all terminal CLI commands (`valkyria` / `vk`) and in-chat
 
 ## 3. Encrypted Key Vault (`valkyria keys`)
 
-Keys are encrypted locally with Argon2id + AES-256-GCM in `~/.valkyria/vault.enc`. Supported providers: `groq`, `gemini`, `nvidia`.
+Keys are encrypted locally with Argon2id + AES-256-GCM in `~/.valkyria/vault.enc`. Supported providers: `groq`, `gemini`, `nvidia`, `openai`, `anthropic`, `mistral`, `deepseek`, `cohere`, `moonshot`.
 
 | Command | Arguments | Description |
 | :--- | :--- | :--- |
-| `valkyria keys add [PROVIDER]` | `PROVIDER` (optional) | Prompts for master password and adds/updates an API key (`groq`, `gemini`, or `nvidia`), then offers to sync to Firebase if signed in. |
+| `valkyria keys add [PROVIDER]` | `PROVIDER` (optional) | Prompts for master password and adds/updates an API key (`groq`, `gemini`, `nvidia`, `openai`, `anthropic`, `mistral`, `deepseek`, `cohere`, or `moonshot`), then offers to sync to Firebase if signed in. |
 | `valkyria keys list` | — | Unlocks the vault and displays masked API keys and timestamps. |
 | `valkyria keys remove PROVIDER` | `PROVIDER` | Prompts for confirmation and master password, removes the provider key from the vault, and offers to sync. |
 | `valkyria keys sync` | — | Pushes your encrypted vault to Firebase Firestore (`users/{uid}/vault/keys`), or pulls it from Firestore if no local vault exists. |
@@ -109,7 +109,7 @@ Inside `valkyria chat`, type `/` for live command autocomplete or `@` to attach 
 | `/clear` | `/c`, `/cls` | Clears the screen and resets conversation turns while keeping the current session ID. |
 | `/compact [keep]` | `/cmp` | Summarizes older turns into a concise summary message, keeping the last `keep` turns (default: `4`). |
 | `/model` | `/m` | Shows the active model, context budget, role assignments, and provider filter pills. |
-| `/model <provider> [search]` | `/m <provider>` | Filters the model catalog by provider (`groq`, `gemini`, `nvidia`) and optional search text. |
+| `/model <provider> [search]` | `/m <provider>` | Filters the model catalog by provider (`groq`, `gemini`, `nvidia`, `openai`, `anthropic`, `mistral`, `deepseek`, `cohere`, `moonshot`) and optional search text. |
 | `/model list [provider] [query]` | `/m ls` | Lists models in the catalog, optionally filtered by provider and search query. |
 | `/model pick [provider]` | `/m p` | Opens an interactive numbered model selector with live provider filtering. |
 | `/model refresh [provider]` | `/m rf` | Fetches live model catalogs from unlocked providers. |

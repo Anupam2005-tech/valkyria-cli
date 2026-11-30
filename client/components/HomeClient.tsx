@@ -48,13 +48,22 @@ const HERO_CMD_SAMPLES = [
 
 const HERO_MODELS = [
   { id: "groq/llama-3.3-70b", meta: "128k ctx" },
+  { id: "openai/gpt-4o", meta: "128k ctx" },
+  { id: "anthropic/claude-sonnet-4-5", meta: "200k ctx" },
   { id: "gemini/2.5-flash", meta: "1M ctx" },
-  { id: "nvidia/nemotron-70b", meta: "128k ctx" },
+  { id: "deepseek/deepseek-reasoner", meta: "128k ctx" },
+  { id: "moonshot/kimi-k2", meta: "256k ctx" },
 ] as const;
 
 const MARQUEE_STACK = [
-  { name: "Groq", role: "Fast inference" },
+  { name: "OpenAI", role: "GPT & o-series" },
+  { name: "Anthropic", role: "Claude models" },
   { name: "Google Gemini", role: "Reasoning" },
+  { name: "Groq", role: "Fast inference" },
+  { name: "Mistral AI", role: "Codestral & Large" },
+  { name: "DeepSeek", role: "Chat & Reasoner" },
+  { name: "Cohere", role: "Command & Embed" },
+  { name: "Moonshot AI (Kimi)", role: "Long context" },
   { name: "NVIDIA NIM", role: "Open weights" },
   { name: "Pinecone", role: "Vector RAG" },
   { name: "Firebase", role: "Auth & sync" },
@@ -67,7 +76,7 @@ const MARQUEE_STACK = [
 const CAPABILITIES = [
   {
     title: "Bring your own keys",
-    desc: "Use your own Groq, Google Gemini, and NVIDIA NIM keys. Switch models anytime with /model without lock-in.",
+    desc: "Use your own OpenAI, Anthropic, Google Gemini, Groq, Mistral AI, DeepSeek, Cohere, Moonshot AI (Kimi), and NVIDIA NIM keys. Switch models anytime with /model without lock-in.",
   },
   {
     title: "Sandboxed /run & /pkg",
@@ -122,8 +131,14 @@ const COMING_SOON_ITEMS = [
 ];
 
 const STACK_NODES = [
-  { name: "Groq", role: "Ultra-fast inference", tag: "LLM Provider" },
+  { name: "OpenAI", role: "GPT & o-series models", tag: "LLM Provider" },
+  { name: "Anthropic", role: "Claude Sonnet, Opus & Haiku", tag: "LLM Provider" },
   { name: "Google Gemini", role: "Reasoning & context", tag: "LLM Provider" },
+  { name: "Groq", role: "Ultra-fast inference", tag: "LLM Provider" },
+  { name: "Mistral AI", role: "Mistral, Codestral & Pixtral", tag: "LLM Provider" },
+  { name: "DeepSeek", role: "Chat & Reasoner models", tag: "LLM Provider" },
+  { name: "Cohere", role: "Command & Embed models", tag: "LLM Provider" },
+  { name: "Moonshot AI (Kimi)", role: "Kimi long-context coding", tag: "LLM Provider" },
   { name: "NVIDIA NIM", role: "Open-weights catalog", tag: "LLM Provider" },
   { name: "Pinecone", role: "Vector index & citations", tag: "Cloud RAG" },
   { name: "Firebase Auth", role: "Sign-in & vault sync", tag: "Identity" },

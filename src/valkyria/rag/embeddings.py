@@ -21,8 +21,11 @@ from dotenv import dotenv_values
 
 from valkyria.core.config import PineconeConfig
 from valkyria.core.paths import get_config_dir
+from valkyria.providers.cohere import COHERE_API_BASE
 from valkyria.providers.gemini import GEMINI_API_BASE
+from valkyria.providers.mistral import MISTRAL_API_BASE
 from valkyria.providers.nvidia import NVIDIA_API_BASE
+from valkyria.providers.openai import OPENAI_API_BASE
 
 if TYPE_CHECKING:
     from valkyria.core.config import ValkyriaConfig
@@ -158,6 +161,41 @@ def _embed_nvidia(
     return [list(item["embedding"]) for item in data.get("data", [])]
 
 
+def _embed_openai_compatible(
+    base_url: str, texts: list[str], model_id: str, api_key: str
+) -> list[list[float]]:
+    """Call an OpenAI-compatible ``/embeddings`` REST endpoint."""
+    resp = httpx.post(
+        f"{base_url}/embeddings",
+        headers={"Authorization": f"Bearer {api_key}"},
+        json={"model": model_id, "input": texts},
+        timeout=30.0,
+    )
+    resp.raise_for_status()
+    data: dict[str, Any] = resp.json()
+    return [list(item["embedding"]) for item in data.get("data", [])]
+
+
+def _embed_cohere(
+    texts: list[str], model_id: str, api_key: str, input_type: str
+) -> list[list[float]]:
+    """Call Cohere ``/embed`` REST endpoint."""
+    cohere_type = "search_query" if input_type == "query" else "search_document"
+    resp = httpx.post(
+        f"{COHERE_API_BASE}/embed",
+        headers={"Authorization": f"Bearer {api_key}"},
+        json={
+            "model": model_id,
+            "texts": texts,
+            "input_type": cohere_type,
+        },
+        timeout=30.0,
+    )
+    resp.raise_for_status()
+    data: dict[str, Any] = resp.json()
+    return [list(vec) for vec in data.get("embeddings", [])]
+
+
 def _embed_pinecone_inference(
     texts: list[str],
     pinecone_api_key: str,
@@ -207,6 +245,14 @@ def embed_texts(
                     all_vecs.extend(_embed_gemini(batch, mid, pkey_key))
                 elif pkey == "nvidia":
                     all_vecs.extend(_embed_nvidia(batch, mid, pkey_key, input_type))
+                elif pkey == "openai":
+                    all_vecs.extend(_embed_openai_compatible(OPENAI_API_BASE, batch, mid, pkey_key))
+                elif pkey == "mistral":
+                    all_vecs.extend(
+                        _embed_openai_compatible(MISTRAL_API_BASE, batch, mid, pkey_key)
+                    )
+                elif pkey == "cohere":
+                    all_vecs.extend(_embed_cohere(batch, mid, pkey_key, input_type))
             if len(all_vecs) == len(texts):
                 return all_vecs, f"hosted:{embed_model}"
 

@@ -7,12 +7,17 @@ from typing import TYPE_CHECKING, Any
 from unittest.mock import patch
 
 from click.testing import CliRunner
+from langchain_anthropic import ChatAnthropic
+from langchain_cohere import ChatCohere
 from langchain_core.language_models.chat_models import BaseChatModel
 from langchain_core.messages import AIMessage, AIMessageChunk, BaseMessage
 from langchain_core.outputs import ChatGeneration, ChatGenerationChunk, ChatResult
+from langchain_deepseek import ChatDeepSeek
 from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_groq import ChatGroq
+from langchain_mistralai import ChatMistralAI
 from langchain_nvidia_ai_endpoints import ChatNVIDIA
+from langchain_openai import ChatOpenAI
 from pydantic import Field
 
 from valkyria.chat.clients import (
@@ -130,9 +135,45 @@ class TestLangChainClients:
             model_id="meta/llama-3.1-70b-instruct",
             api_key="nvapi-test",
         )
+        oa_m = build_chat_model(
+            provider_key="openai",
+            model_id="gpt-4o",
+            api_key="sk-test",
+        )
+        an_m = build_chat_model(
+            provider_key="anthropic",
+            model_id="claude-sonnet-4-5",
+            api_key="sk-ant-test",
+        )
+        mi_m = build_chat_model(
+            provider_key="mistral",
+            model_id="mistral-large-latest",
+            api_key="mistral-test",
+        )
+        ds_m = build_chat_model(
+            provider_key="deepseek",
+            model_id="deepseek-chat",
+            api_key="sk-ds",
+        )
+        co_m = build_chat_model(
+            provider_key="cohere",
+            model_id="command-a-03-2025",
+            api_key="co-test",
+        )
+        ms_m = build_chat_model(
+            provider_key="moonshot",
+            model_id="kimi-k2-0905-preview",
+            api_key="sk-kimi",
+        )
         assert isinstance(groq_m, ChatGroq)
         assert isinstance(gem_m, ChatGoogleGenerativeAI)
         assert isinstance(nv_m, ChatNVIDIA)
+        assert isinstance(oa_m, ChatOpenAI)
+        assert isinstance(an_m, ChatAnthropic)
+        assert isinstance(mi_m, ChatMistralAI)
+        assert isinstance(ds_m, ChatDeepSeek)
+        assert isinstance(co_m, ChatCohere)
+        assert isinstance(ms_m, ChatOpenAI)
 
         try:
             build_chat_model(provider_key="unknown", model_id="x", api_key="k")

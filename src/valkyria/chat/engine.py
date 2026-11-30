@@ -1511,7 +1511,7 @@ def _render_model_table(
     console.print(table)
     console.print(
         "  [muted]Switch: [bold]/model <provider/id>[/bold] · "
-        "Filter: [bold]/model <groq|gemini|nvidia>[/bold] · "
+        "Filter: [bold]/model <provider>[/bold] · "
         "Pick: [bold]/model pick[/bold][/muted]"
     )
     console.print()
@@ -1553,9 +1553,10 @@ def _interactive_model_picker(engine: ChatEngine, provider_filter: str | None = 
         shown = candidates[:15]
         _render_model_table(shown, engine=engine, provider_filter=current_filter)
         if len(candidates) > len(shown):
+            provider_list = "/".join(sorted({m.provider for m in candidates}))
             print_info(
                 f"Showing top {len(shown)} of {len(candidates)} models. "
-                "Type a provider name (groq/gemini/nvidia) or 'all' to filter."
+                f"Type a provider name ({provider_list}) or 'all' to filter."
             )
         raw = click.prompt(
             "  Pick # (or provider name, or 'q' to cancel)",

@@ -1,24 +1,29 @@
 export const PROVIDER_STRIP = [
-  "Groq",
+  "OpenAI",
+  "Anthropic",
   "Gemini",
+  "Groq",
+  "Mistral AI",
+  "DeepSeek",
+  "Cohere",
+  "Moonshot AI (Kimi)",
   "NVIDIA",
   "Pinecone",
   "Firebase",
-  "FastAPI",
 ];
 
 export const HOW_IT_WORKS_STEPS = [
   {
     num: "01",
     title: "Connect",
-    copy: "Log in from your browser, paste your Groq, Gemini and NVIDIA keys, tell Valkyria your name and what you do. It remembers.",
+    copy: "Log in from your browser, paste your API keys (OpenAI, Anthropic, Gemini, Groq, Mistral, DeepSeek, Cohere, Moonshot/Kimi, or NVIDIA), tell Valkyria your name and what you do. It remembers.",
     command: "valkyria login",
     snippet: [
       "$ valkyria login",
       "Opened browser sign-in via Firebase...",
       "Signed in as sam@studio.dev",
       "Vault unlocked (AES-256-GCM)",
-      "Providers ready: Groq · Gemini · NVIDIA",
+      "Providers ready: 9 supported",
     ],
   },
   {
@@ -67,7 +72,7 @@ export const COMPARISON_ROWS = [
   {
     feature: "Models",
     typical: "One provider, one lock-in",
-    valkyria: "Groq, Gemini and NVIDIA, routed per task with automatic fallback",
+    valkyria: "OpenAI, Anthropic, Gemini, Groq, Mistral, DeepSeek, Cohere, Moonshot (Kimi) & NVIDIA",
   },
   {
     feature: "Your keys",
@@ -97,7 +102,7 @@ export const COMPARISON_ROWS = [
 ];
 
 export const DIFFERENT_STATS = [
-  { value: "3", label: "Providers at launch" },
+  { value: "9", label: "AI Providers supported" },
   { value: "5+", label: "Model roles" },
   { value: "1", label: "Approval gate for every risky action" },
 ];
@@ -138,7 +143,7 @@ export const UNDER_THE_HOOD_PLATES = [
     label: "Plate 04 · Model router",
     headline: "Right model, every time",
     bullets: [
-      "Picks Groq, Gemini or NVIDIA per task",
+      "Picks from 9 providers (OpenAI, Anthropic, Gemini, Groq, Mistral, DeepSeek, Cohere, Kimi, NVIDIA)",
       "Falls back cleanly on rate limits or retired models",
       "Context window respected per model",
     ],
@@ -186,7 +191,7 @@ export const FAQ_ITEMS = [
   },
   {
     q: "Which models can I use?",
-    a: "Groq, Gemini and NVIDIA at launch, with more providers planned. Valkyria routes per task and falls back automatically.",
+    a: "OpenAI, Anthropic, Google Gemini, Groq, Mistral AI, DeepSeek, Cohere, Moonshot AI (Kimi), and NVIDIA NIM. Valkyria routes per task and lets you switch models live.",
   },
   {
     q: "Can it change files or run commands on my laptop?",

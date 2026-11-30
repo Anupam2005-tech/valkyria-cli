@@ -10,13 +10,19 @@ import warnings
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
+from langchain_anthropic import ChatAnthropic
+from langchain_cohere import ChatCohere
 from langchain_core.messages import AIMessageChunk, BaseMessage
+from langchain_deepseek import ChatDeepSeek
 from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_groq import ChatGroq
+from langchain_mistralai import ChatMistralAI
 from langchain_nvidia_ai_endpoints import ChatNVIDIA
+from langchain_openai import ChatOpenAI
 from pydantic import SecretStr
 
 from valkyria.chat.messages import ChatMessage, TokenUsage, to_langchain_messages
+from valkyria.providers.moonshot import MOONSHOT_API_BASE
 
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator, Sequence
@@ -82,7 +88,7 @@ def build_chat_model(
     temperature: float = 0.7,
     streaming: bool = True,
 ) -> BaseChatModel:
-    """Instantiate the official LangChain chat model for Groq, Gemini, or NVIDIA NIM."""
+    """Instantiate the official LangChain chat model for any configured provider."""
     pkey = provider_key.lower()
     secret = SecretStr(api_key)
     if pkey == "groq":
@@ -107,6 +113,51 @@ def build_chat_model(
                 api_key=api_key,
                 temperature=temperature,
             )
+    if pkey == "openai":
+        return ChatOpenAI(
+            model=model_id,
+            api_key=secret,
+            temperature=temperature,
+            streaming=streaming,
+        )
+    if pkey == "anthropic":
+        return ChatAnthropic(
+            model_name=model_id,
+            api_key=secret,
+            temperature=temperature,
+            streaming=streaming,
+            timeout=None,
+            stop=None,
+        )
+    if pkey == "mistral":
+        return ChatMistralAI(
+            model_name=model_id,
+            api_key=secret,
+            temperature=temperature,
+            streaming=streaming,
+        )
+    if pkey == "deepseek":
+        return ChatDeepSeek(
+            model=model_id,
+            api_key=secret,
+            temperature=temperature,
+            streaming=streaming,
+        )
+    if pkey == "cohere":
+        return ChatCohere(
+            model=model_id,
+            cohere_api_key=secret,
+            temperature=temperature,
+            streaming=streaming,
+        )
+    if pkey == "moonshot":
+        return ChatOpenAI(
+            model=model_id,
+            api_key=secret,
+            base_url=MOONSHOT_API_BASE,
+            temperature=temperature,
+            streaming=streaming,
+        )
     raise ChatStreamError(f"Unsupported chat provider: {provider_key}")
 
 
@@ -188,10 +239,18 @@ def _extract_tool_calls(chunk: AIMessageChunk) -> list[ToolCall]:
 async def _close_model_clients(model: BaseChatModel) -> None:
     """Close underlying async HTTP clients before the turn's event loop shuts down."""
     async_client = getattr(model, "async_client", None)
-    if async_client is None:
-        return
-
-    candidates = [async_client, getattr(async_client, "_client", None)]
+    root_async_client = getattr(model, "root_async_client", None)
+    cohere_httpx = getattr(
+        getattr(getattr(async_client, "_client_wrapper", None), "httpx_client", None),
+        "httpx_client",
+        None,
+    )
+    candidates = [
+        root_async_client,
+        getattr(async_client, "_client", None),
+        cohere_httpx,
+        async_client,
+    ]
     for candidate in candidates:
         if candidate is None:
             continue

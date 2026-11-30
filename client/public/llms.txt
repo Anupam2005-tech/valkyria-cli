@@ -1,10 +1,10 @@
 # Valkyria
 
-> Valkyria (`valkyria` / `vk`) is a terminal-first AI coding agent that plans, edits files, searches the web with DuckDuckGo, and indexes codebases in Pinecone using your own Groq, Google Gemini, and NVIDIA API keys under explicit approval.
+> Valkyria (`valkyria` / `vk`) is a terminal-first AI coding agent that plans, edits files, searches the web with DuckDuckGo, and indexes codebases in Pinecone using your own OpenAI, Anthropic, Google Gemini, Groq, Mistral AI, DeepSeek, Cohere, Moonshot AI (Kimi), and NVIDIA API keys under explicit approval.
 
 ## Core Capabilities
 
-- **Multi-Provider Streaming**: Switch between Groq, Google Gemini, and NVIDIA models anytime with `/model` or `/m`.
+- **Multi-Provider Streaming**: Switch between OpenAI, Anthropic, Google Gemini, Groq, Mistral AI, DeepSeek, Cohere, Moonshot AI (Kimi), and NVIDIA models anytime with `/model` or `/m`.
 - **Bring Your Own Keys (BYOK)**: API keys are encrypted client-side with Argon2id + AES-256-GCM before syncing ciphertext through Firebase.
 - **Pinecone Cloud RAG**: Codebase chunks and embeddings are stored exclusively in your Pinecone cloud index (never in a local vector DB).
 - **Approval-Gated System Access**: File creation, edits, and deletions show diffs and require explicit `[Y/n/a]` approval, with protected system paths blocked.

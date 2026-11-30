@@ -278,8 +278,9 @@ def _prompt_role_model(
             )
         if len(visible) > len(shown):
             more = len(visible) - len(shown)
+            provider_list = "/".join(sorted({m.provider for m in candidates}))
             console.print(
-                f"    [dim]... +{more} more. Type a provider name (groq/gemini/nvidia) "
+                f"    [dim]... +{more} more. Type a provider name ({provider_list}) "
                 "to filter, or enter <provider>/<model>.[/dim]"
             )
         if not required:

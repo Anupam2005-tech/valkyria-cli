@@ -9,11 +9,17 @@ from unittest.mock import AsyncMock, MagicMock, patch
 from click.testing import CliRunner
 
 from valkyria.cli.main import cli
+from valkyria.providers.anthropic import AnthropicProvider
 from valkyria.providers.base import ModelCapability, ModelInfo
+from valkyria.providers.cohere import CohereProvider
+from valkyria.providers.deepseek import DeepSeekProvider
 from valkyria.providers.gemini import GeminiProvider
 from valkyria.providers.groq import GroqProvider
+from valkyria.providers.mistral import MistralProvider
+from valkyria.providers.moonshot import MoonshotProvider
 from valkyria.providers.nvidia import NvidiaProvider
-from valkyria.providers.registry import ModelRegistry
+from valkyria.providers.openai import OpenAIProvider
+from valkyria.providers.registry import PROVIDERS, ModelRegistry
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -146,6 +152,131 @@ class TestProviderClients:
         assert len(models) == 2
         assert ModelCapability.CHAT in models[0].capabilities
         assert models[1].capabilities == [ModelCapability.EMBEDDINGS]
+
+    def test_new_providers_fetch_models_and_registry_entries(self) -> None:
+        assert {
+            "groq",
+            "gemini",
+            "nvidia",
+            "openai",
+            "anthropic",
+            "mistral",
+            "deepseek",
+            "cohere",
+            "moonshot",
+        }.issubset(set(PROVIDERS.keys()))
+
+        openai_payload = {
+            "data": [
+                {"id": "gpt-4o"},
+                {"id": "text-embedding-3-large"},
+                {"id": "whisper-1"},
+            ]
+        }
+        with patch(
+            "valkyria.providers.openai.fetch_bearer_json",
+            AsyncMock(return_value=openai_payload),
+        ):
+            oa_models = asyncio.run(OpenAIProvider().fetch_models("sk-test"))
+        assert [m.qualified_id for m in oa_models] == [
+            "openai/gpt-4o",
+            "openai/text-embedding-3-large",
+        ]
+        assert ModelCapability.VISION in oa_models[0].capabilities
+        assert oa_models[1].capabilities == [ModelCapability.EMBEDDINGS]
+
+        mistral_payload = {
+            "data": [
+                {
+                    "id": "mistral-large-latest",
+                    "max_context_length": 131072,
+                    "capabilities": {"completion_chat": True, "vision": False},
+                },
+                {
+                    "id": "pixtral-large-latest",
+                    "max_context_length": 131072,
+                    "capabilities": {"completion_chat": True, "vision": True},
+                },
+                {"id": "mistral-embed", "max_context_length": 8192},
+            ]
+        }
+        with patch(
+            "valkyria.providers.mistral.fetch_bearer_json",
+            AsyncMock(return_value=mistral_payload),
+        ):
+            mi_models = asyncio.run(MistralProvider().fetch_models("mistral-test"))
+        assert [m.qualified_id for m in mi_models] == [
+            "mistral/mistral-large-latest",
+            "mistral/pixtral-large-latest",
+            "mistral/mistral-embed",
+        ]
+        assert ModelCapability.VISION in mi_models[1].capabilities
+        assert mi_models[2].capabilities == [ModelCapability.EMBEDDINGS]
+
+        deepseek_payload = {"data": [{"id": "deepseek-chat"}, {"id": "deepseek-reasoner"}]}
+        with patch(
+            "valkyria.providers.deepseek.fetch_bearer_json",
+            AsyncMock(return_value=deepseek_payload),
+        ):
+            ds_models = asyncio.run(DeepSeekProvider().fetch_models("sk-ds"))
+        assert [m.qualified_id for m in ds_models] == [
+            "deepseek/deepseek-chat",
+            "deepseek/deepseek-reasoner",
+        ]
+
+        moonshot_payload = {
+            "data": [
+                {"id": "kimi-k2-0905-preview"},
+                {"id": "moonshot-v1-8k-vision-preview"},
+            ]
+        }
+        with patch(
+            "valkyria.providers.moonshot.fetch_bearer_json",
+            AsyncMock(return_value=moonshot_payload),
+        ):
+            ms_models = asyncio.run(MoonshotProvider().fetch_models("sk-kimi"))
+        assert [m.qualified_id for m in ms_models] == [
+            "moonshot/kimi-k2-0905-preview",
+            "moonshot/moonshot-v1-8k-vision-preview",
+        ]
+        assert ms_models[0].context_window == 262_144
+        assert ModelCapability.VISION in ms_models[1].capabilities
+
+        anth_resp = MagicMock()
+        anth_resp.json.return_value = {
+            "data": [{"id": "claude-sonnet-4-5", "display_name": "Claude Sonnet 4.5"}],
+            "has_more": False,
+        }
+        anth_resp.raise_for_status.return_value = None
+        anth_client = AsyncMock()
+        anth_client.get.return_value = anth_resp
+        anth_client.__aenter__.return_value = anth_client
+        anth_client.__aexit__.return_value = None
+        with patch("valkyria.providers.anthropic.httpx.AsyncClient", return_value=anth_client):
+            an_models = asyncio.run(AnthropicProvider().fetch_models("sk-ant-test"))
+        assert [m.qualified_id for m in an_models] == ["anthropic/claude-sonnet-4-5"]
+        assert ModelCapability.VISION in an_models[0].capabilities
+
+        cohere_resp = MagicMock()
+        cohere_resp.json.return_value = {
+            "models": [
+                {"name": "command-a-03-2025", "endpoints": ["chat"], "context_length": 256000},
+                {"name": "embed-v4.0", "endpoints": ["embed"], "context_length": 128000},
+                {"name": "rerank-v3.5", "endpoints": ["rerank"]},
+            ]
+        }
+        cohere_resp.raise_for_status.return_value = None
+        cohere_client = AsyncMock()
+        cohere_client.get.return_value = cohere_resp
+        cohere_client.__aenter__.return_value = cohere_client
+        cohere_client.__aexit__.return_value = None
+        with patch("valkyria.providers.cohere.httpx.AsyncClient", return_value=cohere_client):
+            co_models = asyncio.run(CohereProvider().fetch_models("co-test"))
+        assert [m.qualified_id for m in co_models] == [
+            "cohere/command-a-03-2025",
+            "cohere/embed-v4.0",
+        ]
+        assert co_models[1].capabilities == [ModelCapability.EMBEDDINGS]
 
     def test_filters_non_chat_gemini_and_groq_utilities(self) -> None:
         gemini_payload = {

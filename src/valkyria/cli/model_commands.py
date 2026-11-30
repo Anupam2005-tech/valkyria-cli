@@ -108,7 +108,7 @@ def model(ctx: click.Context) -> None:
     "--provider",
     type=click.Choice(list(PROVIDERS.keys()), case_sensitive=False),
     default=None,
-    help="Filter models to a specific provider (groq, gemini, nvidia).",
+    help=f"Filter models to a specific provider ({', '.join(PROVIDERS.keys())}).",
 )
 @click.option(
     "-r",

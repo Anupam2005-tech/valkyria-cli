@@ -1,15 +1,25 @@
 # Valkyria CLI — Product and Engineering Specification
 
 **Status:** Design specification  
-**Version:** 1.0 draft  
-**Date:** 25 November 2026  
+**Version:** 0.2.0  
+**Date:** 30 November 2026  
 **Product:** Terminal-first, multi-model AI agent with local retrieval, controlled system access, and durable sessions
+
+---
+
+## Package Details
+
+- **Package:** `valkyria-cli` (CLI entrypoints: `valkyria`, `vk`)
+- **Latest Version:** `0.2.0` (`Requires Python >=3.12`, MIT License)
+- **Install / Upgrade:** `uv tool install valkyria-cli` / `uv tool upgrade valkyria-cli` (or `pipx install valkyria-cli` / `pip install --upgrade valkyria-cli`)
+- **Supported AI Providers (BYOK):** Groq (`langchain-groq`), Google Gemini (`langchain-google-genai`), NVIDIA NIM (`langchain-nvidia-ai-endpoints`), OpenAI (`langchain-openai`), Anthropic (`langchain-anthropic`), Mistral AI (`langchain-mistralai`), DeepSeek (`langchain-deepseek`), Cohere (`langchain-cohere`), and Moonshot AI / Kimi (`langchain-openai` compatible client)
+- **Core Stack:** Click, Rich, prompt-toolkit, LangGraph, LangChain, Pinecone, DuckDuckGo, Argon2id + AES-256-GCM vault, and Firebase sync
 
 ---
 
 ## 1. Product intent
 
-Valkyria CLI is an AI workspace that runs in a terminal. It answers questions, helps write and edit code, searches local material, creates plans, and carries out approved tasks. Users bring API keys for Groq, Gemini, and NVIDIA. They choose the exact model used for each kind of work. The product keeps its retrieval index and execution history on the user's machine, while making every transfer to a hosted provider visible.
+Valkyria CLI is an AI workspace that runs in a terminal. It answers questions, helps write and edit code, searches local material, creates plans, and carries out approved tasks. Users bring API keys for Groq, Google Gemini, NVIDIA NIM, OpenAI, Anthropic, Mistral AI, DeepSeek, Cohere, and Moonshot AI (Kimi). They choose the exact model used for each kind of work. The product keeps its retrieval index and execution history on the user's machine, while making every transfer to a hosted provider visible.
 
 The defining experience is **a precise, fast terminal tool with an editorial voice**: concise, confident, occasionally sassy, and always useful. Its interface should feel designed by people who build developer tools, not like a generic AI chat screen. The personality belongs in microcopy and rhythm, never in permission prompts, errors that need diagnosis, or safety decisions.
 

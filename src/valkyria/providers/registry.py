@@ -12,15 +12,27 @@ from datetime import UTC, datetime
 from typing import Any
 
 from valkyria.core.paths import get_models_cache_path
+from valkyria.providers.anthropic import AnthropicProvider
 from valkyria.providers.base import ModelCapability, ModelInfo, Provider
+from valkyria.providers.cohere import CohereProvider
+from valkyria.providers.deepseek import DeepSeekProvider
 from valkyria.providers.gemini import GeminiProvider
 from valkyria.providers.groq import GroqProvider
+from valkyria.providers.mistral import MistralProvider
+from valkyria.providers.moonshot import MoonshotProvider
 from valkyria.providers.nvidia import NvidiaProvider
+from valkyria.providers.openai import OpenAIProvider
 
 PROVIDERS: dict[str, Provider] = {
     "groq": GroqProvider(),
     "gemini": GeminiProvider(),
     "nvidia": NvidiaProvider(),
+    "openai": OpenAIProvider(),
+    "anthropic": AnthropicProvider(),
+    "mistral": MistralProvider(),
+    "deepseek": DeepSeekProvider(),
+    "cohere": CohereProvider(),
+    "moonshot": MoonshotProvider(),
 }
 
 
@@ -46,7 +58,25 @@ def _model_sort_key(model: ModelInfo) -> tuple[str, int, float, int, str]:
         penalty += 2
     if any(k in lower_id for k in ("gemini-2.0", "gemini-1.5", "gemini-2.5")):
         penalty += 3
-    if any(k in lower_id for k in ("flash", "pro", "hydrogen", "argon", "120b", "70b")):
+    if any(
+        k in lower_id
+        for k in (
+            "flash",
+            "pro",
+            "hydrogen",
+            "argon",
+            "120b",
+            "70b",
+            "sonnet",
+            "opus",
+            "gpt-5",
+            "gpt-4o",
+            "kimi-k2",
+            "deepseek-reasoner",
+            "mistral-large",
+            "command-a",
+        )
+    ):
         penalty -= 1
 
     return (model.provider, active_rank, ver_score, penalty, lower_id)

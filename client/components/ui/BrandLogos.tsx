@@ -48,6 +48,78 @@ export function BrandLogo({
           <circle cx="12.5" cy="12" r="2.3" stroke="#FFC929" strokeWidth="1.6" />
         </svg>
       );
+    case "openai":
+      return (
+        <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+          <circle cx="12" cy="12" r="8.5" stroke="currentColor" strokeWidth="1.6" />
+          <path
+            d="M12 5.5v13M6.4 8.8l11.2 6.4M17.6 8.8 6.4 15.2"
+            stroke="#FFC929"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+          />
+        </svg>
+      );
+    case "anthropic":
+      return (
+        <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+          <path
+            d="M7 18.5 11.4 5.5h1.2L17 18.5M9 13.8h6"
+            stroke="currentColor"
+            strokeWidth="1.7"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <circle cx="12" cy="5.5" r="1" fill="#FFC929" />
+        </svg>
+      );
+    case "mistral ai":
+    case "mistral":
+      return (
+        <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+          <path
+            d="M4.5 18.5V5.5l4.5 5 3-3 3 3 4.5-5v13"
+            stroke="currentColor"
+            strokeWidth="1.7"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <path d="M9 15.5h6" stroke="#FFC929" strokeWidth="1.7" strokeLinecap="round" />
+        </svg>
+      );
+    case "deepseek":
+      return (
+        <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+          <path
+            d="M4.5 13.5c2.2-4.8 6-6.8 10.2-5.5 2.4.8 4 2.7 4.8 5.2-2.2 3.6-5.7 5.3-9.8 4.8-2.3-.3-4-1.8-5.2-4.5Z"
+            stroke="currentColor"
+            strokeWidth="1.6"
+            strokeLinejoin="round"
+          />
+          <circle cx="13.5" cy="11.5" r="1.4" fill="#FFC929" />
+        </svg>
+      );
+    case "cohere":
+      return (
+        <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+          <circle cx="9.5" cy="9.5" r="4" stroke="currentColor" strokeWidth="1.7" />
+          <circle cx="15.5" cy="15.5" r="3" stroke="#FFC929" strokeWidth="1.7" />
+        </svg>
+      );
+    case "moonshot ai (kimi)":
+    case "moonshot":
+    case "kimi":
+      return (
+        <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+          <path
+            d="M15.8 4.5a8 8 0 1 0 3.7 12.8 6.4 6.4 0 0 1-3.7-12.8Z"
+            stroke="currentColor"
+            strokeWidth="1.7"
+            strokeLinejoin="round"
+          />
+          <circle cx="17" cy="7.5" r="1.2" fill="#FFC929" />
+        </svg>
+      );
     case "pinecone":
       return (
         <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">

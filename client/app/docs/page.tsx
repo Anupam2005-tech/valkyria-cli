@@ -33,7 +33,7 @@ const DOC_SECTIONS: DocSection[] = [
     num: "01",
     title: "Getting started",
     group: "Start",
-    body: "Valkyria is a terminal-first AI coding agent that runs on your own Groq, Gemini, and NVIDIA API keys. It pairs multi-provider streaming with Pinecone cloud RAG, sandboxed command & package tools, JSON session persistence, and explicit approval prompts before touching your machine.",
+    body: "Valkyria is a terminal-first AI coding agent that runs on your own OpenAI, Anthropic, Google Gemini, Groq, Mistral AI, DeepSeek, Cohere, Moonshot AI (Kimi), and NVIDIA NIM API keys. It pairs multi-provider streaming with Pinecone cloud RAG, sandboxed command & package tools, JSON session persistence, and explicit approval prompts before touching your machine.",
     code: {
       lang: "bash",
       content: "pipx install valkyria-cli\nvalkyria login\nvalkyria chat",
@@ -59,7 +59,7 @@ const DOC_SECTIONS: DocSection[] = [
     num: "03",
     title: "Login and onboarding",
     group: "Start",
-    body: "Run `valkyria login` in your terminal to open the protected browser sign-in flow. Once authenticated, the onboarding wizard collects your display name, craft, and provider API keys (Groq, Gemini, NVIDIA), encrypting them locally with AES-256-GCM before any sync.",
+    body: "Run `valkyria login` in your terminal to open the protected browser sign-in flow. Once authenticated, the onboarding wizard collects your display name, craft, and provider API keys (OpenAI, Anthropic, Gemini, Groq, Mistral, DeepSeek, Cohere, Moonshot/Kimi, NVIDIA), encrypting them locally with AES-256-GCM before any sync.",
     callout: {
       kind: "note",
       text: "Use `/account switch` (or `/acc sw`) inside chat to change Firebase accounts, or `/account delete` to permanently remove your account and synced ciphertext.",

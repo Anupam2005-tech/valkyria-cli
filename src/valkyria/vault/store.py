@@ -46,6 +46,42 @@ SUPPORTED_PROVIDERS = {
         "url": "https://build.nvidia.com/",
         "description": "NVIDIA hosted inference",
     },
+    "openai": {
+        "name": "OpenAI",
+        "prefix": "sk-",
+        "url": "https://platform.openai.com/api-keys",
+        "description": "GPT and o-series reasoning models",
+    },
+    "anthropic": {
+        "name": "Anthropic",
+        "prefix": "sk-ant-",
+        "url": "https://console.anthropic.com/settings/keys",
+        "description": "Claude Sonnet, Opus & Haiku models",
+    },
+    "mistral": {
+        "name": "Mistral AI",
+        "prefix": "",
+        "url": "https://console.mistral.ai/api-keys/",
+        "description": "Mistral, Codestral & Pixtral models",
+    },
+    "deepseek": {
+        "name": "DeepSeek",
+        "prefix": "sk-",
+        "url": "https://platform.deepseek.com/api_keys",
+        "description": "DeepSeek Chat & Reasoner models",
+    },
+    "cohere": {
+        "name": "Cohere",
+        "prefix": "",
+        "url": "https://dashboard.cohere.com/api-keys",
+        "description": "Command & Embed enterprise models",
+    },
+    "moonshot": {
+        "name": "Moonshot AI (Kimi)",
+        "prefix": "sk-",
+        "url": "https://platform.moonshot.ai/console/api-keys",
+        "description": "Kimi long-context & coding models",
+    },
 }
 
 # Pinecone is configured via the application's .env, not user-supplied keys.

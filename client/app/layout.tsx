@@ -39,14 +39,20 @@ export const metadata: Metadata = {
     template: "%s | Valkyria",
   },
   description:
-    "Valkyria is a terminal-first AI coding agent that plans, edits files, searches the web with DuckDuckGo, and indexes codebases in Pinecone using your own Groq, Gemini, and NVIDIA API keys under explicit approval.",
+    "Valkyria is a terminal-first AI coding agent that plans, edits files, searches the web with DuckDuckGo, and indexes codebases in Pinecone using your own OpenAI, Anthropic, Gemini, Groq, Mistral AI, DeepSeek, Cohere, Moonshot AI (Kimi), and NVIDIA API keys under explicit approval.",
   keywords: [
     "Valkyria CLI",
     "terminal AI agent",
     "AI coding CLI",
     "BYOK AI agent",
+    "OpenAI CLI",
+    "Anthropic Claude CLI",
     "Groq CLI",
     "Gemini CLI",
+    "Mistral AI CLI",
+    "DeepSeek CLI",
+    "Cohere CLI",
+    "Moonshot Kimi CLI",
     "NVIDIA NIM CLI",
     "Pinecone RAG CLI",
     "AES-256-GCM API key vault",
@@ -69,7 +75,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Valkyria | Terminal-Native AI Coding Agent",
     description:
-      "Plan, build, and ship from your terminal with Groq, Gemini, and NVIDIA on your own keys. Cloud RAG with Pinecone and approval-gated file edits.",
+      "Plan, build, and ship from your terminal with 9 AI providers (OpenAI, Anthropic, Gemini, Groq, Mistral, DeepSeek, Cohere, Kimi, NVIDIA) on your own keys. Cloud RAG with Pinecone and approval-gated file edits.",
     url: SITE_URL,
     siteName: "Valkyria",
     locale: "en_US",
@@ -79,7 +85,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Valkyria | Terminal-Native AI Coding Agent",
     description:
-      "Plan, build, and ship from your terminal with Groq, Gemini, and NVIDIA on your own keys.",
+      "Plan, build, and ship from your terminal with 9 AI providers on your own keys.",
   },
 };
 
@@ -95,17 +101,17 @@ export default function RootLayout({
     alternateName: "vk",
     applicationCategory: "DeveloperApplication",
     operatingSystem: "Linux, macOS, Windows",
-    softwareVersion: "0.1.3",
+    softwareVersion: "0.2.0",
     url: SITE_URL,
     description:
-      "Terminal-native AI coding agent that plans, edits local files with approval gates, searches the web via DuckDuckGo, and indexes codebases in Pinecone using user-supplied Groq, Gemini, and NVIDIA API keys.",
+      "Terminal-native AI coding agent that plans, edits local files with approval gates, searches the web via DuckDuckGo, and indexes codebases in Pinecone using user-supplied OpenAI, Anthropic, Gemini, Groq, Mistral AI, DeepSeek, Cohere, Moonshot AI (Kimi), and NVIDIA API keys.",
     offers: {
       "@type": "Offer",
       price: "0",
       priceCurrency: "USD",
     },
     featureList: [
-      "Multi-provider streaming for Groq, Google Gemini, and NVIDIA",
+      "Multi-provider streaming across OpenAI, Anthropic, Google Gemini, Groq, Mistral AI, DeepSeek, Cohere, Moonshot AI (Kimi), and NVIDIA",
       "Client-side Argon2id + AES-256-GCM API key encryption with Firebase sync",
       "Pinecone cloud RAG codebase indexing and retrieval",
       "Approval-gated local file CRUD and protected path safeguards",
