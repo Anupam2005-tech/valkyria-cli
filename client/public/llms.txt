@@ -20,8 +20,8 @@ uv tool install valkyria
 
 ## Key Pages & Resources
 
-- [Homepage](https://valkyrie-cli.vercel.app/): Product overview, workflow, architecture, and FAQ
-- [Documentation](https://valkyrie-cli.vercel.app/docs): Full command reference, setup, and Pinecone RAG guide
-- [Terms & Conditions](https://valkyrie-cli.vercel.app/terms): Usage terms and BYOK responsibilities
-- [Privacy Policy](https://valkyrie-cli.vercel.app/privacy): Local storage, encryption, and third-party processors
+- [Homepage](https://valkyria-cli.vercel.app/): Product overview, workflow, architecture, and FAQ
+- [Documentation](https://valkyria-cli.vercel.app/docs): Full command reference, setup, and Pinecone RAG guide
+- [Terms & Conditions](https://valkyria-cli.vercel.app/terms): Usage terms and BYOK responsibilities
+- [Privacy Policy](https://valkyria-cli.vercel.app/privacy): Local storage, encryption, and third-party processors
 - [GitHub Repository](https://github.com/Anupam2005-tech/valkyria-cli): Source code, releases, and issue tracker

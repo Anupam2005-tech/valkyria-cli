@@ -25,7 +25,7 @@ const instrumentSerif = Instrument_Serif({
   display: "swap",
 });
 
-const SITE_URL = "https://valkyrie-cli.vercel.app";
+const SITE_URL = "https://valkyria-cli.vercel.app";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const base = "https://valkyrie-cli.vercel.app";
+  const base = "https://valkyria-cli.vercel.app";
   const now = new Date();
   return [
     {
