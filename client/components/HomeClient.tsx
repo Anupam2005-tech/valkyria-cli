@@ -51,8 +51,11 @@ const HERO_MODELS = [
   { id: "openai/gpt-4o", meta: "128k ctx" },
   { id: "anthropic/claude-sonnet-4-5", meta: "200k ctx" },
   { id: "gemini/2.5-flash", meta: "1M ctx" },
+  { id: "mistral/mistral-large-latest", meta: "128k ctx" },
   { id: "deepseek/deepseek-reasoner", meta: "128k ctx" },
+  { id: "cohere/command-a-03-2025", meta: "256k ctx" },
   { id: "moonshot/kimi-k2", meta: "256k ctx" },
+  { id: "nvidia/nemotron-70b", meta: "128k ctx" },
 ] as const;
 
 const MARQUEE_STACK = [
@@ -160,6 +163,7 @@ export function HomeClient() {
   const [selectedModel, setSelectedModel] = useState(0);
   const [gateApproved, setGateApproved] = useState<boolean | null>(null);
   const [activeHorizon, setActiveHorizon] = useState<number>(0);
+  const [showAllChangelog, setShowAllChangelog] = useState(false);
 
   useEffect(() => {
     const elements = RAIL_SECTIONS.map((s) => document.getElementById(s.id)).filter(
@@ -446,7 +450,7 @@ export function HomeClient() {
                         <span>BYOK</span>
                       </div>
 
-                      <div className="space-y-2">
+                      <div className="max-h-[122px] space-y-2 overflow-y-auto pr-1 [scrollbar-width:thin] [scrollbar-color:rgba(255,255,255,0.18)_transparent]">
                         {HERO_MODELS.map((m, idx) => {
                           const active = selectedModel === idx;
                           return (
@@ -474,8 +478,8 @@ export function HomeClient() {
                       </div>
 
                       <div className="flex items-center justify-between text-[10px] text-[#6F747A]">
-                        <span>click model to switch</span>
-                        <span>3 providers</span>
+                        <span>scroll &amp; click to switch</span>
+                        <span>9 providers</span>
                       </div>
                     </div>
 
@@ -1010,7 +1014,32 @@ export function HomeClient() {
                 </div>
 
                 <div className="relative w-full overflow-clip">
-                  <Timeline data={VALKYRIA_TIMELINE_DATA} hideHeader />
+                  <Timeline
+                    data={
+                      showAllChangelog
+                        ? VALKYRIA_TIMELINE_DATA
+                        : VALKYRIA_TIMELINE_DATA.slice(0, 3)
+                    }
+                    hideHeader
+                  />
+                  {VALKYRIA_TIMELINE_DATA.length > 3 && (
+                    <div className="mt-2 flex justify-start pl-14 md:pl-[calc(14rem+2.5rem)] lg:pl-[calc(16rem+2.5rem)]">
+                      <button
+                        type="button"
+                        onClick={() => setShowAllChangelog((prev) => !prev)}
+                        className="inline-flex items-center gap-2 border border-white/[0.12] bg-[#141518] px-4 py-2 font-[family-name:var(--font-mono)] text-xs text-[#F2F4F1] transition hover:border-[#FFC929]/60 hover:text-[#FFC929]"
+                      >
+                        {showAllChangelog
+                          ? "Show less"
+                          : `See more (${VALKYRIA_TIMELINE_DATA.length - 3} more)`}
+                        <ChevronDown
+                          className={`h-3.5 w-3.5 transition-transform ${
+                            showAllChangelog ? "rotate-180" : ""
+                          }`}
+                        />
+                      </button>
+                    </div>
+                  )}
                 </div>
               </div>
             </section>
