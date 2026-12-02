@@ -81,7 +81,7 @@ class NodeStreamRenderer:
         self._started_at = time.perf_counter()
         spinner = Spinner(
             "dots",
-            text=Text(" routing & thinking…", style="grey62"),
+            text=Text(" Waiting for the model response…", style="grey62"),
             style="bright_cyan",
         )
         self._live = Live(
@@ -103,6 +103,11 @@ class NodeStreamRenderer:
         if usage is not None:
             self.usage = usage
 
+    def stop(self) -> None:
+        if self._live is not None:
+            self._live.stop()
+            self._live = None
+
     def finish(
         self,
         *,
@@ -114,12 +119,11 @@ class NodeStreamRenderer:
         if self._live is not None:
             if not full_text and tool_names:
                 self._live.update(
-                    Text(f"  ▸ invoking tools: {', '.join(tool_names)}", style="bright_cyan")
+                    Text(f"  ▸ requested tools: {', '.join(tool_names)}", style="bright_cyan")
                 )
             elif not full_text:
                 self._live.update(Text("  (empty response)", style="muted"))
-            self._live.__exit__(None, None, None)
-            self._live = None
+            self.stop()
 
         elapsed = max(0.01, time.perf_counter() - self._started_at)
         final_usage = self.usage or fallback_usage
@@ -157,10 +161,8 @@ async def render_agent_stream(
                 renderer.feed(chunk.delta, usage=chunk.usage)
             if chunk.tool_calls:
                 tool_calls.extend(chunk.tool_calls)
-    except Exception:
-        if renderer._live is not None:
-            renderer._live.__exit__(None, None, None)
-            renderer._live = None
+    except BaseException:
+        renderer.stop()
         raise
 
     full_text, final_usage = renderer.finish(tool_names=[tc.name for tc in tool_calls])

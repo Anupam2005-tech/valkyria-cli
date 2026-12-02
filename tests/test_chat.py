@@ -28,6 +28,7 @@ from valkyria.chat.clients import (
 )
 from valkyria.chat.engine import ChatEngine, _handle_slash_command
 from valkyria.chat.messages import ChatMessage, ContextBudget, MessageRole
+from valkyria.chat.renderer import NodeStreamRenderer
 from valkyria.cli.main import cli
 from valkyria.core.config import UserProfile, ValkyriaConfig
 from valkyria.providers.base import ModelCapability, ModelInfo
@@ -333,6 +334,29 @@ class TestChatEngineAndLangGraph:
         assert engine.messages[-1].role == MessageRole.ASSISTANT
         assert engine.total_prompt_tokens == 15
         assert engine.total_completion_tokens == 2
+
+    def test_model_activity_visible_before_first_token(self) -> None:
+        engine = self._build_engine()
+        engine.auto_rag = False
+        visible = asyncio.Event()
+        start = NodeStreamRenderer.start
+
+        def mark_visible(renderer: NodeStreamRenderer) -> None:
+            start(renderer)
+            visible.set()
+
+        class WaitingModel(_FakeLangChainChatModel):
+            async def _astream(
+                self, *args: Any, **kwargs: Any
+            ) -> AsyncIterator[ChatGenerationChunk]:
+                await asyncio.wait_for(visible.wait(), timeout=2)
+                yield ChatGenerationChunk(message=AIMessageChunk(content="Ready"))
+
+        with (
+            patch("valkyria.chat.clients.build_chat_model", return_value=WaitingModel()),
+            patch.object(NodeStreamRenderer, "start", mark_visible),
+        ):
+            assert asyncio.run(engine.send_turn("Ping")) == "Ready"
 
     def test_switch_model_checks_budget_and_validity(self) -> None:
         engine = self._build_engine()

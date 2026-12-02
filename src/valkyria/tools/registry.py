@@ -8,8 +8,10 @@ import json
 from typing import TYPE_CHECKING, Any
 
 from langchain_core.utils.function_calling import convert_to_openai_tool
+from rich.text import Text
 
 from valkyria.core.cards import render_tool_card
+from valkyria.core.console import console
 from valkyria.tools.local_fs import ConfirmCallback, make_local_tools
 from valkyria.tools.pkg_manager import make_pkg_tool
 from valkyria.tools.run_command import make_run_command_tool
@@ -119,6 +121,19 @@ class AgentToolset:
         prev = self._bypass_confirm
         self._bypass_confirm = True
         try:
+            args = raw_args if isinstance(raw_args, dict) else {}
+            fields = {
+                "web_search": ("query",), "search_files": ("query", "path"),
+                "run_command": ("command",), "pkg_install": ("manager", "action", "packages"),
+            }.get(name, ("path",))
+            target = " ".join(str(args[key]) for key in fields if key in args)
+            target = " ".join(target.split())
+            target = "".join(ch for ch in target if ch.isprintable())[:180]
+            label = Text(f"Calling {name} {target}".rstrip(), style="bright_cyan")
+            if console.is_terminal:
+                with console.status(label):
+                    return self.execute(name, raw_args)
+            console.print(label)
             return self.execute(name, raw_args)
         finally:
             self._bypass_confirm = prev

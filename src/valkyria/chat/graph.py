@@ -18,6 +18,7 @@ from langchain_core.messages import (
     SystemMessage,
     ToolMessage,
 )
+from langgraph.config import get_stream_writer
 from langgraph.graph import END, START, StateGraph
 from langgraph.graph.message import add_messages
 from langgraph.types import interrupt
@@ -182,6 +183,7 @@ def build_agent_graph(
         provider_key, model_id, model = runtime.build_model("planner", temperature=0.3)
         history = _coalesce_system_messages(state["messages"], extra_system=_PLANNER_PROMPT)
         try:
+            get_stream_writer()({"model_request": "planner"})
             response = await model.ainvoke(history)
         except Exception as exc:
             raise clients.parse_langchain_error(
@@ -266,6 +268,7 @@ def build_agent_graph(
                 else model
             )
             try:
+                get_stream_writer()({"model_request": "executor"})
                 response = await runnable.ainvoke(exec_messages)
                 break
             except Exception as exc:
@@ -407,6 +410,7 @@ def build_agent_graph(
             ),
         ]
         try:
+            get_stream_writer()({"model_request": "evaluator"})
             response = await model.ainvoke(eval_input)
         except Exception as exc:
             raise clients.parse_langchain_error(

@@ -24,123 +24,219 @@ interface DocSection {
   group: string;
   body: string;
   code?: { lang: string; content: string };
+  examples?: { lang: string; content: string }[];
   callout?: { kind: "note" | "tip" | "warning"; text: string };
 }
 
 const DOC_SECTIONS: DocSection[] = [
   {
-    id: "getting-started",
-    num: "01",
-    title: "Getting started",
-    group: "Start",
-    body: "Valkyria is a terminal-first AI coding agent that runs on your own OpenAI, Anthropic, Google Gemini, Groq, Mistral AI, DeepSeek, Cohere, Moonshot AI (Kimi), and NVIDIA NIM API keys. It pairs multi-provider streaming with Pinecone cloud RAG, sandboxed command & package tools, JSON session persistence, and explicit approval prompts before touching your machine.",
-    code: {
-      lang: "bash",
-      content: "pipx install valkyria-cli\nvalkyria login\nvalkyria chat",
+    "id": "getting-started",
+    "num": "01",
+    "title": "Your first chat",
+    "group": "Start",
+    "body": "Install the CLI using one of the methods below. In your project directory, run setup to create a vault, enter a model provider key and select a chat model. Start a chat and type a question. Use /exit to return to your shell.",
+    "code": {
+      "lang": "shell",
+      "content": "valkyria setup\nvalkyria chat"
     },
-    callout: {
-      kind: "tip",
-      text: "Use the short binary alias `vk` anywhere instead of typing `valkyria` (e.g. `vk chat`, `vk m rf`).",
+    "callout": {
+      "kind": "note",
+      "text": "The package is named valkyria-cli. Both valkyria and vk run the same program. Use valkyria --help to explore terminal commands and /help inside a chat."
+    }
+  },
+  {
+    "id": "installation",
+    "num": "02",
+    "title": "Install Valkyria",
+    "group": "Start",
+    "body": "Choose one installation method. Valkyria requires Python 3.12 or newer. uv and pipx install the command in an isolated environment accessible from your shell. With pip, activate the same virtual environment each time you use the CLI.",
+    "callout": {
+      "kind": "note",
+      "text": "Check with valkyria --version. If your shell cannot find the command after installation, run uv tool update-shell or pipx ensurepath for your installer, then reopen the terminal."
     },
+    "examples": [
+      {
+        "lang": "uv",
+        "content": "uv tool install --python 3.12 valkyria-cli"
+      },
+      {
+        "lang": "pipx",
+        "content": "pipx install --python python3.12 valkyria-cli"
+      },
+      {
+        "lang": "pip · Linux / macOS",
+        "content": "python3.12 -m venv .venv\nsource .venv/bin/activate\npython -m pip install valkyria-cli"
+      },
+      {
+        "lang": "pip · Windows PowerShell",
+        "content": "py -3.12 -m venv .venv\n.\\.venv\\Scripts\\Activate.ps1\npython -m pip install valkyria-cli"
+      }
+    ]
   },
   {
-    id: "installation",
-    num: "02",
-    title: "Installation",
-    group: "Start",
-    body: "Install Valkyria in an isolated Python 3.12+ environment using pipx or uv. Sign-in opens the hosted browser page; the CLI does not need a Firebase API key. Configure Pinecone only if you enable cloud retrieval.",
-    code: {
-      lang: "bash",
-      content: "uv tool install valkyria-cli\n# or\npipx install valkyria-cli",
+    "id": "updates",
+    "num": "03",
+    "title": "Update your installation",
+    "group": "Start",
+    "body": "Use the manager you installed with. These commands install the latest available package release. For pip, activate the original virtual environment first. Restart any running chat to load the updated code.",
+    "callout": {
+      "kind": "note",
+      "text": "Testing changes from a source checkout? Run uv tool install --force . in the directory containing pyproject.toml to replace your global uv installation with that copy."
     },
+    "examples": [
+      {
+        "lang": "uv",
+        "content": "uv tool upgrade valkyria-cli"
+      },
+      {
+        "lang": "pipx",
+        "content": "pipx upgrade valkyria-cli"
+      },
+      {
+        "lang": "pip",
+        "content": "python -m pip install --upgrade valkyria-cli"
+      }
+    ]
   },
   {
-    id: "login-and-onboarding",
-    num: "03",
-    title: "Login and onboarding",
-    group: "Start",
-    body: "Run `valkyria login` in your terminal to open the protected browser sign-in flow. Once authenticated, the onboarding wizard collects your display name, craft, and provider API keys (OpenAI, Anthropic, Gemini, Groq, Mistral, DeepSeek, Cohere, Moonshot/Kimi, NVIDIA), encrypting them locally with AES-256-GCM before any sync.",
-    callout: {
-      kind: "note",
-      text: "Use `/account switch` (or `/acc sw`) inside chat to change Firebase accounts, or `/account delete` to permanently remove your account and synced ciphertext.",
+    "id": "login-and-onboarding",
+    "num": "04",
+    "title": "Sign in and switch accounts",
+    "group": "Start",
+    "body": "Run valkyria login and finish Google sign-in in the browser it opens. Return to the terminal and follow any setup prompts. Sign-in enables encrypted vault sync. To connect a different account, run valkyria auth switch.",
+    "code": {
+      "lang": "shell",
+      "content": "valkyria login\nvalkyria auth status"
+    }
+  },
+  {
+    "id": "vault-and-key-sync",
+    "num": "05",
+    "title": "Add, replace, remove and sync keys",
+    "group": "Security",
+    "body": "You can connect another provider at any time. For example, run the commands below to enter a Groq key at the hidden prompt, check its masked entry and refresh the models available to that key. To replace the key, run the add command again for the same provider. Run valkyria keys add by itself to see the service list.",
+    "code": {
+      "lang": "shell",
+      "content": "valkyria keys add groq\nvalkyria keys list\nvalkyria model refresh --provider groq"
     },
+    "callout": {
+      "kind": "note",
+      "text": "Remove a saved key with valkyria keys remove groq and confirm with your vault password. To revoke the credential itself, revoke it in the provider dashboard. If you use cloud sync, accept the sync prompt after changing the vault or run valkyria keys sync."
+    }
   },
   {
-    id: "terminal-and-packages",
-    num: "04",
-    title: "Terminal commands & packages",
-    group: "Core",
-    body: "Valkyria can run shell commands (`run_command` / `/run`) and manage packages (`pkg_install` / `/pkg`) across pip, pip3, uv, pipx, npm, yarn, pnpm, cargo, brew, apt, and dnf. Every execution is locked to your workspace root, checked against a destructive command denylist, and gated by `[Y/n/a]` approval.",
-    code: {
-      lang: "text",
-      content: "> /run pytest -q\n> /pkg pip install httpx\n> /pkg npm install lucide-react",
+    "id": "providers-and-models",
+    "num": "06",
+    "title": "Choose a model",
+    "group": "Core",
+    "body": "Run valkyria model list to inspect the catalog. In chat, /model pick lets you select a model interactively. Use valkyria model set chat MODEL_ID in the shell to set a default, replacing MODEL_ID with the provider/model ID shown in your catalog.",
+    "code": {
+      "lang": "shell",
+      "content": "valkyria model refresh\nvalkyria model list"
+    }
+  },
+  {
+    "id": "sessions-and-context",
+    "num": "07",
+    "title": "Save, resume and delete chats",
+    "group": "Core",
+    "body": "Starting chat resumes the latest session for the workspace. Use --new for a fresh conversation. Copy a session ID from the list to inspect, resume, fork or delete it. In chat, /budget shows context usage and /compact reduces the older history carried into subsequent requests.",
+    "code": {
+      "lang": "shell",
+      "content": "valkyria chat --new\nvalkyria session list"
     },
+    "callout": {
+      "kind": "note",
+      "text": "Use valkyria chat --session SESSION_ID to resume, valkyria session fork SESSION_ID to branch, or valkyria session delete SESSION_ID to delete that saved chat. Replace SESSION_ID with the ID from the list."
+    }
   },
   {
-    id: "commands-reference",
-    num: "05",
-    title: "Commands reference",
-    group: "Reference",
-    body: "Every workflow inside Valkyria is accessible via slash commands. Below is the complete reference table.",
-  },
-  {
-    id: "sessions-and-context",
-    num: "06",
-    title: "Sessions and context",
-    group: "Core",
-    body: "Conversations are stored locally as JSON files in `~/.valkyria/data/sessions/` (with LangGraph checkpoints in `~/.valkyria/data/checkpoints/`). Use `/new` to open a clean context window while preserving your previous session, `/session` to resume or rename past threads, `/fork` to branch, `/compact` to summarize older turns, and `/budget` to inspect token usage.",
-    code: {
-      lang: "text",
-      content: "> /new refactor auth\nNew session started.\n> /compact 6",
+    "id": "rag-and-indexing",
+    "num": "08",
+    "title": "Index and search workspace files",
+    "group": "Core",
+    "body": "RAG retrieves passages from files you have indexed. Set PINECONE_API_KEY in the environment or an untracked workspace .env file to connect Pinecone. Set PINECONE_INDEX in the same place to choose the index. Check status first, index a file or folder, then search for a phrase. Replace README.md with an existing path in your workspace.",
+    "code": {
+      "lang": "shell",
+      "content": "valkyria rag status\nvalkyria rag index README.md\nvalkyria rag search \"installation\""
     },
+    "callout": {
+      "kind": "note",
+      "text": "In chat, /search queries indexed workspace passages and /web searches the public web. Use valkyria rag clear to delete vectors in the current workspace namespace."
+    }
   },
   {
-    id: "rag-and-indexing",
-    num: "07",
-    title: "RAG and indexing",
-    group: "Core",
-    body: "Valkyria chunks workspace files by type, generates embeddings, and upserts vectors into your Pinecone cloud index. Run `/index .` to index your project and `/search` or automatic RAG injection to ground responses with file citations.",
-    code: {
-      lang: "bash",
-      content: "valkyria rag index .\nvalkyria rag status",
+    "id": "data-storage",
+    "num": "09",
+    "title": "Where your data goes",
+    "group": "Security",
+    "body": "By default, ~/.valkyria/vault.enc holds provider keys encrypted with AES-256-GCM using a key derived from your master password with Argon2id. auth.json stores sign-in tokens and config.json holds preferences. Sessions and checkpoints are JSON files under data/sessions and data/checkpoints. The model catalog is cached under cache. XDG_CONFIG_HOME, XDG_DATA_HOME and XDG_CACHE_HOME can change these locations.",
+    "callout": {
+      "kind": "note",
+      "text": "When you sync, the encrypted vault is uploaded to your Firestore account. With no local vault, valkyria keys sync attempts to download the remote copy. Pinecone stores indexed vectors, passage excerpts, relative paths and line numbers. Hosted models receive the conversation and any file excerpts attached or retrieved for that request."
+    }
+  },
+  {
+    "id": "terminal-and-packages",
+    "num": "10",
+    "title": "Run commands and manage project packages",
+    "group": "Core",
+    "body": "Inside chat, /run executes a shell command with the workspace as its working directory. /pkg invokes a package manager for the project. For example, the first command below runs the project tests and the second installs httpx into the Python environment used by pip.",
+    "code": {
+      "lang": "chat",
+      "content": "/run pytest -q\n/pkg pip install httpx"
+    }
+  },
+  {
+    "id": "safety-and-permissions",
+    "num": "11",
+    "title": "Review agent actions",
+    "group": "Security",
+    "body": "Use /plan followed by a goal to review the proposed steps. In an interactive session with automatic approval disabled, review requested changes before allowing them. Check file paths and command arguments. Shell commands run with the permissions of the operating system user.",
+    "code": {
+      "lang": "chat",
+      "content": "/auto off\n/plan update the setup instructions in README.md"
+    }
+  },
+  {
+    "id": "commands-reference",
+    "num": "12",
+    "title": "Command reference",
+    "group": "Reference",
+    "body": "Type the commands below at the chat prompt. For shell commands, use valkyria --help or a group such as valkyria session --help to list its actions, arguments and options."
+  },
+  {
+    "id": "uninstall",
+    "num": "13",
+    "title": "Uninstall and delete data",
+    "group": "Help",
+    "body": "Choose the uninstall command for your original installation. Package removal leaves your saved Valkyria files and cloud data in place. If you also want to delete data, complete the relevant cleanup steps while the CLI is still installed. Delete account data while signed in.",
+    "callout": {
+      "kind": "note",
+      "text": "Use valkyria logout to sign out locally. For permanent account deletion, run valkyria auth delete and review the confirmation. Check the terminal for any warning that synced vault deletion could not be verified. Add --purge-local to remove the local key vault too. Clear each workspace index with valkyria rag clear if needed. For complete local removal, back up anything you need, then remove the Valkyria configuration, data and cache directories described above."
     },
+    "examples": [
+      {
+        "lang": "uv",
+        "content": "uv tool uninstall valkyria-cli"
+      },
+      {
+        "lang": "pipx",
+        "content": "pipx uninstall valkyria-cli"
+      },
+      {
+        "lang": "pip · active environment",
+        "content": "python -m pip uninstall valkyria-cli"
+      }
+    ]
   },
   {
-    id: "safety-and-permissions",
-    num: "08",
-    title: "Safety and permissions",
-    group: "Security",
-    body: "Protected system paths (`/etc`, `/usr`, `/bin`, `.git`, `.env`, `vault.enc`, `auth.json`) are blocked from agent reads/writes, and destructive shell patterns (e.g. `rm -rf /`, `dd of=/dev/...`, fork bombs) are hard-blocked before prompting. Non-protected changes preview diffs and request `[Y/n/a]` approval unless `/auto on` is toggled.",
-    callout: {
-      kind: "warning",
-      text: "Only enable `/auto on` inside trusted sandboxes or version-controlled workspaces.",
-    },
-  },
-  {
-    id: "providers-and-models",
-    num: "09",
-    title: "Providers and models",
-    group: "Core",
-    body: "Switch providers or models on the fly with `/model <provider/id>`, `/model <provider>` to filter, or `/model pick` for an interactive selector. If a model is deprecated, Valkyria surfaces instant one-command replacements without silent substitutions.",
-    code: {
-      lang: "text",
-      content: "> /model gemini\n> /model groq/llama-3.3-70b-versatile",
-    },
-  },
-  {
-    id: "vault-and-key-sync",
-    num: "10",
-    title: "Vault and key sync",
-    group: "Security",
-    body: "API keys are derived with Argon2id and encrypted client-side using AES-256-GCM before ever touching Firebase. Only ciphertext leaves your machine.",
-  },
-  {
-    id: "troubleshooting",
-    num: "11",
-    title: "Troubleshooting",
-    group: "Help",
-    body: "If Firebase sign-in fails with `auth/unauthorized-domain`, verify your deployment domain and `127.0.0.1` are listed under Authorized Domains in Firebase Console. If `/login` shows 'Terminal sign-in only', launch it from `valkyria login` in your terminal rather than opening `/login` directly.",
-  },
+    "id": "troubleshooting",
+    "num": "14",
+    "title": "Troubleshooting",
+    "group": "Help",
+    "body": "If sign-in opens a terminal-only instruction page, start a fresh valkyria login from the terminal. If chat has no model, run valkyria keys list, refresh the provider catalog and select an available model. Use valkyria status to locate the active configuration directory and see the workspace and setup state."
+  }
 ];
 
 const GITHUB_URL = "https://github.com/Anupam2005-tech/valkyria-cli";
@@ -229,7 +325,10 @@ export default function DocsPage() {
     const q = query.trim().toLowerCase();
     if (!q) return DOC_SECTIONS;
     return DOC_SECTIONS.filter(
-      (s) => s.title.toLowerCase().includes(q) || s.body.toLowerCase().includes(q)
+      (s) => [s.title, s.body, s.code?.content, s.callout?.text,
+        ...(s.examples ?? []).map((e) => e.lang + " " + e.content),
+        ...(s.id === "commands-reference" ? COMMANDS_REFERENCE.map((r) => r.cmd + " " + r.action) : []),
+      ].some((value) => value?.toLowerCase().includes(q))
     );
   }, [query]);
 
@@ -416,7 +515,7 @@ export default function DocsPage() {
                 </span>
               </h1>
               <p className="mt-3 text-sm leading-relaxed text-[#9499A0] sm:text-base">
-                Installation, slash commands, sandboxed shell &amp; package tools,
+                Installation, slash commands, shell &amp; package tools,
                 Pinecone cloud RAG, and client-side key encryption.
               </p>
             </div>
@@ -438,6 +537,10 @@ export default function DocsPage() {
                   </p>
 
                   {sec.code && <CodeBlock lang={sec.code.lang} content={sec.code.content} />}
+
+                  {sec.examples?.map((example) => (
+                    <CodeBlock key={example.lang} {...example} />
+                  ))}
 
                   {sec.callout && (
                     <div

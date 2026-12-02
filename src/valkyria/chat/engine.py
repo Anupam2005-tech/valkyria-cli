@@ -539,6 +539,7 @@ class ChatEngine:
                 continue
             seen.add(raw_path)
             try:
+                console.print(Text(f"Reading workspace attachment {raw_path}", style="cyan"))
                 res = read_workspace_file(self.workspace_root, raw_path)
                 render_tool_card(
                     tool="read",
@@ -558,6 +559,7 @@ class ChatEngine:
         pc_key = resolve_pinecone_api_key(self.workspace_root, self.api_keys)
         if self.auto_rag and (pc_key or self.rag_store is not None):
             try:
+                console.print(Text("Searching the workspace index in Pinecone", style="cyan"))
                 hits, _ = search_workspace_rag(
                     user_text,
                     self.workspace_root,
@@ -748,15 +750,33 @@ class ChatEngine:
                 streamed_text_seen = False
                 return text_out, usage_out
 
+            def _start_renderer(node_name: str) -> None:
+                nonlocal active_node, active_renderer
+                qid, phase = self._node_display_meta(node_name, mode)
+                active_node = node_name
+                active_renderer = NodeStreamRenderer(
+                    qualified_model=qid, phase=phase, prompt_messages=request_messages,
+                )
+                active_renderer.start()
+
             try:
                 async for item in self.graph.astream(
                     graph_input,
                     run_config,
-                    stream_mode=["messages", "updates"],
+                    stream_mode=["messages", "updates", "custom"],
                 ):
                     if not isinstance(item, tuple) or len(item) != 2:
                         continue
                     stream_mode, payload = item
+                    if stream_mode == "custom" and isinstance(payload, dict):
+                        node = payload.get("model_request")
+                        if node in ("planner", "executor", "evaluator"):
+                            if active_renderer is None:
+                                _start_renderer(node)
+                            elif active_node == node:
+                                model = active_renderer.qualified_model
+                                console.print(Text(f"  Retrying {model} without tools"))
+                        continue
                     if (
                         stream_mode == "messages"
                         and isinstance(payload, tuple)
@@ -771,15 +791,7 @@ class ChatEngine:
 
                         if active_node != node_name:
                             _close_renderer()
-                            qid, phase = self._node_display_meta(node_name, mode)
-                            active_node = node_name
-                            active_renderer = NodeStreamRenderer(
-                                qualified_model=qid,
-                                phase=phase,
-                                prompt_messages=request_messages,
-                            )
-                            active_renderer.start()
-                            streamed_text_seen = False
+                            _start_renderer(node_name)
 
                         if isinstance(msg_chunk, (AIMessageChunk, AIMessage)):
                             delta = str(msg_chunk.text) if hasattr(msg_chunk, "text") else ""
@@ -899,13 +911,13 @@ class ChatEngine:
                                         _record_message(ChatMessage.from_langchain_message(lc_msg))
 
             except ChatStreamError as exc:
-                if active_renderer is not None and active_renderer._live is not None:
-                    active_renderer._live.__exit__(None, None, None)
-                    active_renderer._live = None
                 if not has_any_response:
                     self.messages.pop()
                 self._handle_stream_error(exc, provider_key)
                 return None
+            finally:
+                if active_renderer is not None:
+                    active_renderer.stop()
 
             if pending_interrupt is None:
                 break

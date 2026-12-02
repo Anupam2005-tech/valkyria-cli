@@ -6,6 +6,18 @@ Complete reference for all terminal CLI commands (`valkyria` / `vk`) and in-chat
 
 ---
 
+## Install, update or uninstall
+
+Use Python 3.12 or later. Pick one row and use the same manager for updates and removal.
+
+| Manager | Install | Update | Uninstall |
+| --- | --- | --- | --- |
+| uv | `uv tool install valkyria-cli` | `uv tool upgrade valkyria-cli` | `uv tool uninstall valkyria-cli` |
+| pipx | `pipx install valkyria-cli` | `pipx upgrade valkyria-cli` | `pipx uninstall valkyria-cli` |
+| pip in an active virtual environment | `python -m pip install valkyria-cli` | `python -m pip install --upgrade valkyria-cli` | `python -m pip uninstall valkyria-cli` |
+
+Run `valkyria --version` to check the installation and `valkyria setup` to configure your first model. To test unpublished changes globally, run `uv tool install --force .` from the source checkout. Uninstalling the package leaves your settings, sessions, credentials and remote data in place. See the account, session and Pinecone commands below for targeted deletion.
+
 ## 1. General & Onboarding Commands
 
 | Command | Description |
@@ -44,6 +56,21 @@ Keys are encrypted locally with Argon2id + AES-256-GCM in `~/.valkyria/vault.enc
 | `valkyria keys sync` | — | Pushes your encrypted vault to Firebase Firestore (`users/{uid}/vault/keys`), or pulls it from Firestore if no local vault exists. |
 
 ---
+
+Adding a key for an existing provider replaces its saved value. Refresh that provider with `valkyria model refresh --provider groq`, substituting the provider you changed. Removing a key from the vault removes the stored copy. To revoke the credential, use the provider dashboard. Sync after modifying keys if you also use the Firestore copy.
+
+### Storage and cleanup
+
+| Data | Location |
+| --- | --- |
+| API keys | The local encrypted vault `~/.valkyria/vault.enc` |
+| Sign-in tokens and preferences | `~/.valkyria/auth.json` and `~/.valkyria/config.json` |
+| Chats and checkpoints | JSON files under `~/.valkyria/data/` |
+| Cached model catalog | `~/.valkyria/cache/models.json` |
+| Synced key vault | Encrypted vault in Firestore when vault sync is used |
+| Indexed workspace passages | Vectors, text excerpts, relative paths and line numbers in Pinecone |
+
+`XDG_CONFIG_HOME`, `XDG_DATA_HOME` and `XDG_CACHE_HOME` can override the default locations. Run `valkyria status` to check the active configuration directory. Back up any local data you want to keep before removing these directories. Delete saved chats with `valkyria session delete SESSION_ID`, and use `valkyria rag clear` from each indexed workspace to remove its Pinecone vectors. When you delete an account, check the terminal for any warning that Firestore vault deletion could not be verified.
 
 ## 4. Model Catalog & Role Assignments (`valkyria model`)
 

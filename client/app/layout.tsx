@@ -101,7 +101,7 @@ export default function RootLayout({
     alternateName: "vk",
     applicationCategory: "DeveloperApplication",
     operatingSystem: "Linux, macOS, Windows",
-    softwareVersion: "0.2.0",
+    softwareVersion: "0.2.1",
     url: SITE_URL,
     description:
       "Terminal-native AI coding agent that plans, edits local files with approval gates, searches the web via DuckDuckGo, and indexes codebases in Pinecone using user-supplied OpenAI, Anthropic, Gemini, Groq, Mistral AI, DeepSeek, Cohere, Moonshot AI (Kimi), and NVIDIA API keys.",

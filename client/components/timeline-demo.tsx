@@ -5,12 +5,54 @@ import { Timeline, type TimelineEntry } from "@/components/ui/timeline";
 
 export const VALKYRIA_TIMELINE_DATA: TimelineEntry[] = [
   {
-    title: "v0.2.0",
+    title: "v0.2.1",
     content: (
       <div className="border border-white/[0.08] bg-[#141518] p-5">
         <div className="flex flex-wrap items-center gap-3">
           <span className="bg-[#FFC929]/15 px-2 py-0.5 font-[family-name:var(--font-mono)] text-[10px] font-medium text-[#FFC929] ring-1 ring-[#FFC929]/30">
             LATEST
+          </span>
+          <span className="font-[family-name:var(--font-mono)] text-xs text-[#6F747A]">
+            Dec 2, 2026
+          </span>
+        </div>
+        <h4 className="mt-2.5 text-sm font-semibold text-[#F2F4F1]">
+          Live activity in chat &amp; updated CLI docs
+        </h4>
+        <ul className="mt-3 space-y-2 text-xs leading-relaxed text-[#A3A7AB]">
+          <li className="flex items-start gap-2.5">
+            <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[#FFC929]" />
+            <span>
+              Shows which model is handling a request before its first token arrives, with clean renderer teardown on interruption.
+            </span>
+          </li>
+          <li className="flex items-start gap-2.5">
+            <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[#FFC929]" />
+            <span>
+              Tool calls display their live target (file paths, search queries, commands, or packages) while executing, and workspace attachments / Pinecone lookups appear as they start.
+            </span>
+          </li>
+          <li className="flex items-start gap-2.5">
+            <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[#FFC929]" />
+            <span>
+              Expanded install, update, uninstall, key management, and storage cleanup documentation in{" "}
+              <a className="text-[#FFC929] underline" href="/docs#updates">
+                /docs
+              </a>
+              .
+            </span>
+          </li>
+        </ul>
+      </div>
+    ),
+  },
+  {
+    title: "v0.2.0",
+    content: (
+      <div className="border border-white/[0.08] bg-[#141518] p-5">
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="bg-white/[0.05] px-2 py-0.5 font-[family-name:var(--font-mono)] text-[10px] font-medium text-[#9499A0]">
+            RELEASE
           </span>
           <span className="font-[family-name:var(--font-mono)] text-xs text-[#6F747A]">
             Nov 30, 2026

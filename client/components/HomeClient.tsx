@@ -1009,7 +1009,7 @@ export function HomeClient() {
                     Changelog
                   </h2>
                   <p className="mt-2 text-xs leading-relaxed text-[#6F747A]">
-                    Scroll to trace every shipped release.
+                    Development updates and release history.
                   </p>
                 </div>
 

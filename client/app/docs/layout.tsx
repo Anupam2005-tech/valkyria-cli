@@ -4,7 +4,7 @@ import React from "react";
 export const metadata: Metadata = {
   title: "Documentation & Command Reference",
   description:
-    "Complete user manual for Valkyria CLI: installation, slash commands, Pinecone RAG indexing, multi-provider model switching (OpenAI, Anthropic, Gemini, Groq, Mistral, DeepSeek, Cohere, Kimi, NVIDIA), and encrypted vault sync.",
+    "Install, update, or uninstall Valkyria CLI. Learn the terminal and chat commands, manage provider API keys, and find where sessions, vault data, and workspace indexes are stored.",
   alternates: {
     canonical: "/docs",
   },
